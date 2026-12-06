@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#5b3a12"/>
+  <!-- derrick -->
+  <path d="M512 150 L352 760 M512 150 L672 760 M400 580 L624 580 M430 460 L594 460 M458 350 L566 350 M400 580 L594 460 M430 460 L566 350"
+        stroke="#f2f5f8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="300" y="760" width="424" height="44" rx="14" fill="#f2f5f8"/>
+  <!-- play mark: this rig is a simulation -->
+  <path d="M700 200 L880 300 L700 400 Z" fill="#f5a524" stroke="#f5a524" stroke-width="30" stroke-linejoin="round"/>
+</svg>

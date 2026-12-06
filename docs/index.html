@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWITSML: open-source WITSML client for the rig</title>
+<meta name="description" content="Free, open-source WITSML client for the rig. Browse any WITSML store, watch logs live, and sync rig data to town over bad links. Windows installer, Linux service, Apache-2.0.">
+<meta property="og:title" content="OpenWITSML">
+<meta property="og:description" content="Free, open-source WITSML client for the rig: browse, view, sync rig to town, WITS0, ETP 1.2.">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root {
+    --bg: #f6f7f9; --surface: #ffffff; --ink: #14202e; --muted: #556270; --line: #dde3ea;
+    --navy: #12355b; --amber: #f5a524; --amber-ink: #3a2600; --accent: #1d5fa3; --ok: #1f8a4c;
+    --hero-bg: #12355b; --hero-ink: #f2f5f8; --hero-muted: #b9c8d8;
+    --radius: 14px; --shadow: 0 1px 2px rgba(16,32,48,.06), 0 6px 24px rgba(16,32,48,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c141d; --surface: #131e2a; --ink: #e6edf4; --muted: #9aabbc; --line: #233243;
+      --accent: #7ab4ee; --hero-bg: #0a2340; --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "IBM Plex Sans", system-ui, sans-serif; }
+  a { color: var(--accent); }
+  code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .9em; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 16px; }
+  h1, h2, h3 { font-family: "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; line-height: 1.15; margin: 0 0 .5em; }
+  h2 { font-size: clamp(1.5rem, 3vw, 2rem); }
+  section { padding: 64px 0; }
+  .lede { color: var(--muted); max-width: 680px; }
+
+  nav.top { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--hero-bg) 92%, transparent); backdrop-filter: blur(8px); }
+  nav.top .wrap { display: flex; align-items: center; gap: 16px; height: 56px; }
+  nav.top .brand { display: flex; align-items: center; gap: 10px; color: var(--hero-ink); text-decoration: none; font-weight: 600; }
+  nav.top .brand img { width: 28px; height: 28px; }
+  nav.top .links { margin-left: auto; display: flex; gap: 18px; }
+  nav.top .links a { color: var(--hero-muted); text-decoration: none; font-size: .95rem; }
+  nav.top .links a:hover { color: var(--hero-ink); }
+  @media (max-width: 640px) { nav.top .links a.opt { display: none; } }
+
+  header.hero { background: var(--hero-bg); color: var(--hero-ink); padding: 56px 0 72px; overflow: hidden; }
+  .hero .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; }
+  @media (max-width: 860px) { .hero .grid { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); letter-spacing: -.01em; }
+  .hero h1 span { color: var(--amber); }
+  .hero p { color: var(--hero-muted); font-size: 1.15rem; max-width: 560px; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 13px 20px; border-radius: 10px; font-weight: 600; text-decoration: none; border: 1px solid transparent; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+  .btn.primary { background: var(--amber); color: var(--amber-ink); }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.ghost { color: var(--hero-ink); border-color: rgba(242,245,248,.35); }
+  .btn.ghost:hover { background: rgba(242,245,248,.08); }
+  .fine { font-size: .85rem; color: var(--hero-muted); }
+  .fine a { color: var(--hero-ink); }
+
+  .hero-art { background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); border-radius: var(--radius); padding: 14px; }
+  .hero-art svg { display: block; width: 100%; height: auto; }
+
+  .star-band { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .star-band .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 20px; padding-top: 18px; padding-bottom: 18px; text-align: center; }
+  .star-band a.btn { background: var(--navy); color: #fff; padding: 9px 16px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 28px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); }
+  .card h3 { font-size: 1.15rem; display: flex; align-items: center; gap: 10px; }
+  .card h3 svg { width: 22px; height: 22px; color: var(--amber); flex: none; }
+  .card p { margin: 0; color: var(--muted); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 14px; }
+  .steps li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px 16px 64px; position: relative; }
+  .steps li::before { content: counter(s); position: absolute; left: 18px; top: 14px; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 600; }
+
+  table.dl { width: 100%; border-collapse: collapse; margin-top: 24px; background: var(--surface); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+  table.dl th, table.dl td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.dl th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+  table.dl tr:last-child td { border-bottom: 0; }
+  table.dl code { word-break: break-all; }
+  .steps code { word-break: break-all; }
+  @media (max-width: 640px) { table.dl .who { display: none; } }
+
+  .docs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 24px; }
+  .docs a { display: block; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--ink); }
+  .docs a span { display: block; color: var(--muted); font-size: .88rem; }
+  .docs a:hover { border-color: var(--accent); }
+
+  pre { max-width: 100%; white-space: pre-wrap; word-break: break-word; background: #0d1823; color: #dbe6f0; padding: 16px; border-radius: 10px; overflow-x: auto; font-size: .88rem; }
+
+  footer { border-top: 1px solid var(--line); padding: 32px 0 48px; color: var(--muted); font-size: .9rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<nav class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="assets/logo.svg" alt="">OpenWITSML</a>
+    <div class="links">
+      <a href="#features" class="opt">Features</a>
+      <a href="#start" class="opt">Get started</a>
+      <a href="#docs" class="opt">Docs</a>
+      <a href="https://github.com/RoboIOTers/openwitsml">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap grid">
+    <div>
+      <h1>The open-source <span>WITSML</span> client for the rig.</h1>
+      <p>Browse any WITSML store, watch logs live, and send rig data to town safely over bad links, with the
+        mnemonics and units you want on the other side. Free, Apache-2.0, runs on a rig laptop.</p>
+      <div class="cta">
+        <a class="btn primary" id="dl" href="https://github.com/RoboIOTers/openwitsml/releases/latest/download/OpenWITSML-All-in-One-setup.exe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
+          <span id="dl-label">Download for Windows</span>
+        </a>
+        <a class="btn ghost" href="tour/">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4l13 8-13 8z"/></svg>
+          Watch the 2-minute tour
+        </a>
+        <a class="btn ghost" href="https://github.com/RoboIOTers/openwitsml">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z"/></svg>
+          Star on GitHub <span id="stars"></span>
+        </a>
+      </div>
+      <div class="fine">Windows 10/11 64-bit · <a href="https://github.com/RoboIOTers/openwitsml/releases">all releases</a> · Linux and Docker: <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/LINUX.md">run the service</a></div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 440 280" font-family="IBM Plex Sans, sans-serif" font-size="12">
+        <rect x="10" y="18" width="128" height="58" rx="10" fill="#1c4a7a" stroke="#3d6e9f"/>
+        <text x="74" y="42" fill="#f2f5f8" text-anchor="middle" font-weight="600">Rig store</text>
+        <text x="74" y="60" fill="#b9c8d8" text-anchor="middle">Noor-01 · EDR</text>
+        <rect x="10" y="110" width="128" height="58" rx="10" fill="#1c4a7a" stroke="#3d6e9f"/>
+        <text x="74" y="134" fill="#f2f5f8" text-anchor="middle" font-weight="600">WITS0 feed</text>
+        <text x="74" y="152" fill="#b9c8d8" text-anchor="middle">serial · TCP · UDP</text>
+        <rect x="10" y="202" width="128" height="58" rx="10" fill="#1c4a7a" stroke="#3d6e9f"/>
+        <text x="74" y="226" fill="#f2f5f8" text-anchor="middle" font-weight="600">ETP 1.2 push</text>
+        <text x="74" y="244" fill="#b9c8d8" text-anchor="middle">live channels</text>
+        <rect x="170" y="84" width="118" height="110" rx="14" fill="#f5a524"/>
+        <text x="229" y="122" fill="#3a2600" text-anchor="middle" font-weight="700" font-size="14">OpenWITSML</text>
+        <text x="229" y="142" fill="#3a2600" text-anchor="middle">sync · rename</text>
+        <text x="229" y="158" fill="#3a2600" text-anchor="middle">convert · verify</text>
+        <text x="229" y="174" fill="#3a2600" text-anchor="middle">checkpoint</text>
+        <rect x="320" y="110" width="110" height="58" rx="10" fill="#1c4a7a" stroke="#3d6e9f"/>
+        <text x="375" y="134" fill="#f2f5f8" text-anchor="middle" font-weight="600">Town / cloud</text>
+        <text x="375" y="152" fill="#b9c8d8" text-anchor="middle">WITSML store</text>
+        <g stroke="#b9c8d8" stroke-width="2" fill="none">
+          <path d="M138 47 C 155 47, 150 110, 170 115"/><path d="M138 139 H170"/><path d="M138 231 C 155 231, 150 168, 170 163"/>
+        </g>
+        <path d="M288 139 H320" stroke="#f5a524" stroke-width="3" stroke-dasharray="6 5"/>
+        <text x="304" y="128" fill="#f5a524" text-anchor="middle" font-size="10">VSAT</text>
+      </svg>
+    </div>
+  </div>
+</header>
+
+<div class="star-band">
+  <div class="wrap">
+    <span>⭐ If OpenWITSML is useful to you, a star helps other drilling and data engineers find it.</span>
+    <a class="btn" href="https://github.com/RoboIOTers/openwitsml/stargazers">Star the repository</a>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>Everything a rig data engineer needs, in one window</h2>
+    <p class="lede">One small background service owns every store connection and keeps syncing when nobody is
+      signed in. The window, or any browser on the PC, is a view onto it.</p>
+    <div class="cards">
+      <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Browse and query</h3><p>Any WITSML 1.3.1.1 or 1.4.1.1 store over SOAP: wells, wellbores, logs, trajectories, mud logs and every other object, plus a raw query console.</p></div>
+      <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-6 4 3 5-8 4 5"/></svg>Logs, live</h3><p>Track viewer with zoom, presets and follow-live; push over ETP 1.2 or 1.1. Surveys in plan, section and 3D with an anti-collision check. Mud logs with gas and shows.</p></div>
+      <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h12M12 6l6 6-6 6"/><path d="M20 4v16"/></svg>Rig → town sync</h3><p>Renames curves, converts units, writes in verified batches, keeps checkpoints, resumes after an outage and fills gaps on its own.</p></div>
+      <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h10M4 17h16"/></svg>WITS0 in and out</h3><p>Serial, TCP or UDP WITS0 into a WITSML log with a spool so nothing is lost, and any log back out as WITS0.</p></div>
+      <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>Edit and QA/QC</h3><p>Safe store editing with pre-flight checks and read-back, LAS import and export, and log tools: analyse, compare, trim, offset, splice.</p></div>
+      <div class="card"><h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg>Built to run unattended</h3><p>Dashboard, alerts to Teams, Slack, Google Chat or email, sign-in with roles, an audit trail of every write, Windows service or Linux systemd.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="start" style="background:var(--surface);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>Try it in five minutes, without a rig</h2>
+    <p class="lede">The all-in-one setup installs OpenWITSML with two practice programs: a local WITSML store with
+      sample wells <strong>Noor-01</strong> and <strong>Noor-02</strong>, and a rig simulator that drills
+      <strong>Noor-SIM-1</strong> live.</p>
+    <ol class="steps">
+      <li>Download <code>OpenWITSML-All-in-One_&lt;version&gt;_x64-setup.exe</code> from the
+        <a href="https://github.com/RoboIOTers/openwitsml/releases/latest">latest release</a> and run it.
+        SmartScreen asks once: <em>More info → Run anyway</em>.</li>
+      <li><strong>Practice Store</strong> → <em>Install the store</em>, then <em>Load the ticked samples</em> and
+        <em>Add the town store</em>.</li>
+      <li><strong>OpenWITSML</strong> → Browse → <em>+ Add</em> → <code>http://localhost:8085/WitsmlStore.svc</code>
+        → open well Noor-01 and its logs.</li>
+      <li>Add the town store (<code>:8086</code>), then <em>Sync</em> → <em>+ New job</em> to copy the rig to town.
+        Watch it on Monitor.</li>
+      <li><strong>Rig Simulator</strong> → <em>Start the rig</em> for live data over ETP 1.2 and WITS0.</li>
+    </ol>
+    <p style="margin-top:20px"><a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/GETTING-STARTED.md"><strong>Full getting-started guide →</strong></a>
+      &nbsp;·&nbsp; <a href="TUTORIAL.html">Illustrated field guide →</a></p>
+
+    <div style="overflow-x:auto"><table class="dl">
+      <thead><tr><th>File on the release page</th><th>Installs</th><th class="who">For</th></tr></thead>
+      <tbody>
+        <tr><td><code>OpenWITSML-All-in-One_…_x64-setup.exe</code></td><td>OpenWITSML, Practice Store, Rig Simulator (each optional)</td><td class="who">Start here</td></tr>
+        <tr><td><code>OpenWITSML_…_x64-setup.exe</code></td><td>OpenWITSML only, per user, no admin</td><td class="who">A rig or office PC</td></tr>
+        <tr><td><code>OpenWITSML_…_x64_en-US.msi</code></td><td>OpenWITSML only, per machine</td><td class="who">IT deployment</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</section>
+
+<section id="dev">
+  <div class="wrap">
+    <h2>For developers</h2>
+    <p class="lede">A TypeScript monorepo. The protocol code is a library you can use on its own, in Node or the browser.</p>
+<pre><code>pnpm install &amp;&amp; pnpm build &amp;&amp; pnpm test
+pnpm dev:daemon        # service + screen on http://127.0.0.1:7391
+
+import { WitsmlClient } from '@openwitsml/core';
+const store = new WitsmlClient({ url, username, password });
+await store.connect();                                   // GetVersion → GetCap
+const wells = await store.getWells({ activeOnly: true });</code></pre>
+  </div>
+</section>
+
+<section id="docs" style="padding-top:0">
+  <div class="wrap">
+    <h2>Documentation</h2>
+    <div class="docs">
+      <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/GETTING-STARTED.md">Getting started<span>Download to first sync</span></a>
+      <a href="tour/">Animated tour<span>Two minutes, start to finish</span></a>
+      <a href="TUTORIAL.html">Field guide<span>Every screen, illustrated</span></a>
+      <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/OPERATIONS.md">Sync operations<span>Repairs, naming, QA/QC</span></a>
+      <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/ETP.md">ETP<span>Live push, 1.2 and 1.1</span></a>
+      <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/WITS.md">WITS0<span>Feeds in and out</span></a>
+      <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/README.md">All docs<span>Install, network, security, internals</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>OpenWITSML · Created by <strong>Imranul Haque Noor</strong> · Apache-2.0 · Developed and maintained by <a href="https://dcimal.in">Dcimal Intelligence Private Limited</a>, India</div>
+    <div><a href="https://github.com/RoboIOTers/openwitsml">GitHub</a> · <a href="https://github.com/RoboIOTers/openwitsml/issues">Issues</a> · <a href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/DISCLAIMER.md">Terms</a></div>
+    <div style="flex-basis:100%;font-size:.8rem">Not affiliated with Energistics or any equipment or software vendor. "WITSML" and "ETP" are trademarks of Energistics.</div>
+  </div>
+</footer>
+
+<script>
+  // Point the download button straight at the newest all-in-one installer, and show the star count.
+  // Without network access both stay as plain links to the releases page and the repository.
+  (async () => {
+    try {
+      const r = await fetch('https://api.github.com/repos/RoboIOTers/openwitsml/releases/latest');
+      if (r.ok) {
+        const rel = await r.json();
+        const a = (rel.assets || []).find((x) => /All-in-One.*setup\.exe$/i.test(x.name));
+        if (a) {
+          document.getElementById('dl').href = a.browser_download_url;
+          document.getElementById('dl-label').textContent = 'Download ' + rel.tag_name + ' for Windows';
+        }
+      }
+    } catch (e) { /* keep the plain link */ }
+    try {
+      const r = await fetch('https://api.github.com/repos/RoboIOTers/openwitsml');
+      if (r.ok) {
+        const n = (await r.json()).stargazers_count;
+        if (typeof n === 'number' && n > 0) document.getElementById('stars').textContent = '· ' + n;
+      }
+    } catch (e) { /* no count */ }
+  })();
+</script>
+</body>
+</html>

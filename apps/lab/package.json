@@ -1,0 +1,20 @@
+{
+  "name": "@openwitsml/lab",
+  "version": "0.3.0",
+  "description": "Two small desktop programs for trying OpenWITSML without a rig: Practice Store (installs and runs a local PDS WITSMLstudio Store) and Rig Simulator (ETP 1.2 and WITS0).",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:store": "node src/store-manager.mjs",
+    "dev:sim": "node src/rig-sim.mjs",
+    "icons": "tauri icon icon-store.svg -o src-tauri/icons-store && tauri icon icon-sim.svg -o src-tauri/icons-sim",
+    "package": "node ../../tools/bundle-lab.mjs"
+  },
+  "dependencies": {
+    "@openwitsml/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4"
+  }
+}

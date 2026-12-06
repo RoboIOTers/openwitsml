@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#0b4f5c"/>
+  <!-- a store: three stacked discs -->
+  <g fill="none" stroke="#f2f5f8" stroke-width="40" stroke-linecap="round">
+    <ellipse cx="512" cy="300" rx="250" ry="90"/>
+    <path d="M262 300 V724 C262 774 374 814 512 814 S762 774 762 724 V300"/>
+    <path d="M262 442 C262 492 374 532 512 532 S762 492 762 442"/>
+    <path d="M262 584 C262 634 374 674 512 674 S762 634 762 584"/>
+  </g>
+  <circle cx="676" cy="700" r="34" fill="#f5a524"/>
+</svg>

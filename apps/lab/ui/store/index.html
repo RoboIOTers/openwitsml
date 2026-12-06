@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWITSML Practice Store</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lab.css">
+<script>
+// The theme chosen last time (Auto, Light or Dark), applied before the first paint. ?theme=light|dark forces one.
+try { const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('openwitsml.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="32" y="32" width="960" height="960" rx="200" fill="#0b4f5c"/><g fill="none" stroke="#f2f5f8" stroke-width="56" stroke-linecap="round"><ellipse cx="512" cy="300" rx="250" ry="90"/><path d="M262 300 V724 C262 774 374 814 512 814 S762 774 762 724 V300"/><path d="M262 442 C262 492 374 532 512 532 S762 492 762 442"/><path d="M262 584 C262 634 374 674 512 674 S762 634 762 584"/></g><circle cx="676" cy="700" r="40" fill="#f5a524"/></svg>
+    <div class="names"><span class="product">OpenWITSML</span><h1>Practice Store</h1></div>
+  </div>
+  <span class="pill busy" id="overall" role="status">Checking…</span>
+  <div id="theme-switch"></div>
+</header>
+
+<main class="page">
+  <p class="intro">A WITSML store on this PC to practise with: the open-source PDS WITSMLstudio Store, running on Windows' own web server with a MongoDB database. Nothing here leaves your computer.</p>
+
+  <ol class="stepper" id="steps" aria-label="Getting started">
+    <li id="step-1" class="current"><span class="n" aria-hidden="true">1</span><b>Install the store</b><span class="st">Next</span><small>Press Install the store below. Windows asks for permission once.</small></li>
+    <li id="step-2" class="todo"><span class="n" aria-hidden="true">2</span><b>Start</b><span class="st">To do</span><small>Start the rig store's web site.</small></li>
+    <li id="step-3" class="todo"><span class="n" aria-hidden="true">3</span><b>Load sample wells</b><span class="st">To do</span><small>Noor-01 and Noor-02, invented wells.</small></li>
+    <li id="step-4" class="todo"><span class="n" aria-hidden="true">4</span><b>Connect from OpenWITSML</b><span class="st">To do</span><small>Paste the two addresses into Browse, + Add.</small></li>
+  </ol>
+
+  <div id="notices"></div>
+
+  <section class="card" id="layout"></section>
+
+  <div class="grid">
+    <section class="card" id="card-rig">
+      <h2>Rig store <span class="pill busy" id="rig-pill">Checking…</span></h2>
+      <p class="muted">The store you connect OpenWITSML to. Installing it needs administrator rights once; Windows will ask.</p>
+      <dl class="facts" id="rig-facts"></dl>
+      <div class="row" id="rig-actions"></div>
+      <label class="field" style="max-width: 160px">Port<input type="number" id="rig-port" min="1024" max="65535"></label>
+    </section>
+
+    <section class="card" id="card-town">
+      <h2>Town store <span class="pill busy" id="town-pill">Checking…</span></h2>
+      <p class="muted">Optional. A second, separate store that plays the office. Use it as the target of a sync job, and stop it to rehearse a lost link.</p>
+      <dl class="facts" id="town-facts"></dl>
+      <div class="row" id="town-actions"></div>
+      <label class="field" style="max-width: 160px">Port<input type="number" id="town-port" min="1024" max="65535"></label>
+    </section>
+
+    <section class="card wide" id="card-job" hidden>
+      <h2><span id="job-title">Working</span> <span class="pill busy" id="job-pill">…</span></h2>
+      <pre class="log" id="job-log" aria-live="polite"></pre>
+      <div class="row"><button type="button" id="job-clear" hidden>Close this log</button></div>
+    </section>
+
+    <section class="card wide" id="card-data">
+      <h2>What is in the store</h2>
+      <div class="row" style="align-items: flex-end">
+        <label class="field" style="width: 180px">Store<select id="data-which"><option value="rig">Rig store</option><option value="town">Town store</option></select></label>
+        <button type="button" id="wells-refresh">Refresh</button>
+        <span class="muted small" id="wells-note" role="status"></span>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Well uid</th><th>Name</th><th>Status</th><th>Wellbores</th></tr></thead>
+        <tbody id="wells"></tbody>
+      </table></div>
+
+      <h3>Load sample data</h3>
+      <p class="muted">Invented wells from the OpenWITSML project. Loading twice is harmless: what is already there is left alone.</p>
+      <div id="samples" style="display: flex; flex-direction: column; gap: 2px"></div>
+      <div class="row"><button type="button" class="primary" id="seed">Load the ticked samples</button><span class="muted small" id="seed-result" role="status"></span></div>
+
+      <h3>Make an empty well</h3>
+      <p class="muted">A well and its first wellbore, ready to receive logs from a simulator, a sync job or the Edit tab of OpenWITSML.</p>
+      <div class="fields">
+        <label class="field">Well uid<input type="text" id="new-uid" placeholder="MY-WELL-1" maxlength="64"></label>
+        <label class="field">Well name<input type="text" id="new-name" placeholder="same as the uid"></label>
+        <label class="field">Wellbore uid<input type="text" id="new-wb" placeholder="MY-WELL-1-WB1" maxlength="64"></label>
+        <label class="field">Wellbore name<input type="text" id="new-wbname" placeholder="same as the uid"></label>
+      </div>
+      <div class="row"><button type="button" id="new-create">Create the well</button></div>
+    </section>
+
+    <section class="card wide" id="card-howto">
+      <h2>How to use it from OpenWITSML</h2>
+      <p>In OpenWITSML open <b>Browse</b>, press <b>+ Add</b>, and paste the rig store's two addresses: the WITSML address into <b>Store URL</b> and the ETP address into <b>ETP URL</b>. The store accepts any user name and password, so type anything. Press <b>Save &amp; connect</b>.</p>
+      <dl class="facts" id="howto-addr"></dl>
+      <p class="muted">The practice store speaks WITSML 1.3.1.1 and 1.4.1.1 over SOAP and ETP 1.1 for live push. For a rig that produces data, install the OpenWITSML Rig Simulator and point its "also write into a WITSML store" setting at the rig store's WITSML address.</p>
+    </section>
+  </div>
+</main>
+
+<script src="lab.js"></script>
+<script src="layout.js"></script>
+<script>
+let last = null;
+let pollTimer;
+const busy = () => Boolean(last?.job && !last.job.done);
+
+const STATE = {
+  running: ['ok', 'Running'],
+  stopped: ['warn', 'Stopped'],
+  starting: ['busy', 'Starting…'],
+  failing: ['bad', 'Not answering properly'],
+  absent: ['', 'Not installed'],
+  'port-in-use': ['bad', 'Port taken by another program'],
+};
+
+function renderStore(which, s, mongo) {
+  const [cls, text] = STATE[s.state] ?? ['', s.state];
+  const pill = $(`${which}-pill`);
+  pill.className = `pill ${cls}`;
+  pill.textContent = text;
+
+  const facts = $(`${which}-facts`);
+  facts.replaceChildren();
+  const fact = (k, v) => facts.append(el('dt', {}, k), el('dd', {}, v));
+  if (s.installed || s.state === 'running') {
+    fact('WITSML address', copyable(which, s.soapUrl));
+    fact('ETP address', copyable(which, s.etpUrl));
+    fact('Sign-in', 'none: any user name and password');
+    fact('Answer', s.http.status ? `HTTP ${s.http.status} in ${s.http.ms} ms` : s.http.reason === 'refused' ? 'nothing is listening on the port' : s.http.reason === 'timeout' ? 'no answer yet (a store takes up to 20 s to wake)' : s.http.reason);
+  } else if (s.state === 'port-in-use') {
+    fact('Port', `${s.port} is answering (HTTP ${s.http.status}), but no store is installed here. Pick another port.`);
+  } else {
+    fact('Will be at', el('code', {}, s.soapUrl));
+  }
+  if (which === 'rig') fact('Database', mongo.installed ? `MongoDB ${mongo.version ?? ''} is ${mongo.running ? 'running' : mongo.state.toLowerCase()}` : 'MongoDB is not installed yet (Install adds it)');
+
+  const actions = $(`${which}-actions`);
+  actions.replaceChildren();
+  const button = (label, fn, cls = '') => actions.append(el('button', { type: 'button', class: cls, disabled: busy(), onclick: (e) => act(e.currentTarget, fn) }, label));
+  const run = (path, body) => async () => {
+    await api('POST', path, body);
+    await refresh();
+  };
+  if (!s.installed) {
+    button(which === 'rig' ? 'Install the store' : 'Add the town store', run('/api/install', { which }), 'primary');
+  } else {
+    if (s.state !== 'running') button('Start', run('/api/control', { which, action: 'start' }), 'primary');
+    if (s.state === 'running' || s.state === 'starting' || s.state === 'failing') button('Stop', run('/api/control', { which, action: 'stop' }));
+    button('Restart', run('/api/control', { which, action: 'restart' }));
+    if (s.state === 'running') button('Open in browser', () => api('POST', '/api/open', { which }));
+    button('Repair', run('/api/install', { which }));
+    button('Remove…', () => confirmRemove(which), 'danger');
+  }
+
+  const port = $(`${which}-port`);
+  if (document.activeElement !== port) port.value = s.port;
+  port.disabled = s.installed || busy();
+  port.title = s.installed ? 'Remove the store to move it to another port' : '';
+}
+
+/** Brings a store's card into view and puts the keyboard on its first button. */
+function goTo(which) {
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $(`card-${which}`).scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+  $(`${which}-actions`).querySelector('button')?.focus({ preventScroll: true });
+}
+
+/** Wells in the rig store when last read; null while not known. Step 3 is done when there are some. */
+let rigWells = null;
+let rigWellsAsked = false;
+
+/** The four steps at the top: done, current (the first one not done) or still to do. */
+function renderSteps(st) {
+  const rig = st.stores.rig;
+  if (!rig.installed) rigWells = null;
+  if (rig.state === 'running' && rigWells === null && !rigWellsAsked) {
+    rigWellsAsked = true;
+    api('GET', '/api/wells?which=rig')
+      .then((r) => (rigWells = r.wells.length))
+      .catch(() => {})
+      .finally(() => {
+        rigWellsAsked = false;
+        if (last) renderSteps(last);
+      });
+  }
+  const steps = [
+    [rig.installed, 'Installed on this PC.', 'Press Install the store below. Windows asks for permission once.'],
+    [rig.state === 'running', `Answering on port ${rig.port}.`, rig.installed ? 'Press Start on the rig store.' : "Start the rig store's web site."],
+    [rigWells > 0, `${rigWells} well${rigWells === 1 ? '' : 's'} in the rig store.`, 'Tick Noor-01 or Noor-02 below and press Load the ticked samples.'],
+    [false, '', 'In OpenWITSML: Browse, + Add, paste the two addresses, Save & connect.'],
+  ];
+  const current = steps.findIndex(([done]) => !done);
+  steps.forEach(([done, doneText, todoText], i) => {
+    const li = $(`step-${i + 1}`);
+    const state = done ? 'done' : i === current ? 'current' : 'todo';
+    li.className = state;
+    li.querySelector('.st').textContent = state === 'done' ? 'Done' : state === 'current' ? (busy() && i < 2 ? 'Working' : 'Next') : 'To do';
+    li.querySelector('small').textContent = done ? doneText : todoText;
+    if (state === 'current') li.setAttribute('aria-current', 'step');
+    else li.removeAttribute('aria-current');
+  });
+}
+
+/** Removal is asked twice, in the page (a webview shows no confirm boxes reliably). */
+function confirmRemove(which) {
+  const actions = $(`${which}-actions`);
+  const keep = el('button', { type: 'button', onclick: () => refresh() }, 'Cancel');
+  const go = (dropData) => act(null, async () => {
+    await api('POST', '/api/remove', { which, dropData });
+    await refresh();
+  });
+  actions.replaceChildren(
+    el('span', {}, 'Remove this store from the PC?'),
+    el('button', { type: 'button', class: 'danger', onclick: () => go(false) }, 'Remove, keep its wells'),
+    el('button', { type: 'button', class: 'danger', onclick: () => go(true) }, 'Remove and delete its wells'),
+    keep,
+  );
+  clearTimeout(pollTimer);
+}
+
+function renderNotices(st) {
+  const box = $('notices');
+  box.replaceChildren();
+  const note = (cls, text, label, fn) => box.append(el('div', { class: `notice ${cls}`, role: cls === 'bad' ? 'alert' : null }, el('span', {}, text), label ? el('button', { type: 'button', disabled: busy(), onclick: (e) => act(e.currentTarget, fn) }, label) : null));
+  if (st.mongo.tooNew)
+    note('bad', `MongoDB ${st.mongo.version} is installed, and the store only works with MongoDB 4.4 (newer versions dropped the command it uses). Every read would fail.`, 'Replace it with 4.4', async () => {
+      await api('POST', '/api/fix-mongo');
+      await refresh();
+    });
+  if (!st.winget && !st.stores.rig.installed) note('warn', 'Windows Package Manager (winget) was not found. Install uses it to fetch MongoDB and the URL Rewrite module. Get "App Installer" from the Microsoft Store first.');
+  if (st.job?.restartNeeded) note('warn', 'Windows switched on new features and needs a restart. Restart the PC, open this program again and press Install once more.');
+  if (st.job?.done && st.job.outcome === 'declined') note('warn', 'Windows was not given permission, so nothing was changed. Press the button again and answer Yes.');
+  if (st.job?.done && st.job.outcome === 'failed')
+    note('bad', `"${st.job.title}" did not finish. The last lines of its log say why. Repair runs the install again over what is there and is safe to repeat.`, 'Show the log', () => {
+      $('card-job').scrollIntoView({ block: 'start' });
+      $('job-clear').focus({ preventScroll: true });
+    });
+}
+
+function renderJob(job) {
+  const card = $('card-job');
+  card.hidden = !job;
+  if (!job) return;
+  $('job-title').textContent = job.title;
+  const pill = $('job-pill');
+  const [cls, text] = !job.done ? ['busy', 'Working… answer Yes if Windows asks'] : job.outcome === 'ok' ? ['ok', 'Done'] : job.outcome === 'declined' ? ['warn', 'Permission not given'] : ['bad', 'Failed'];
+  pill.className = `pill ${cls}`;
+  pill.textContent = text;
+  const log = $('job-log');
+  const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+  log.textContent = job.log || (job.done ? '(nothing was printed)' : 'Waiting for Windows to give permission…');
+  if (atEnd) log.scrollTop = log.scrollHeight;
+  $('job-clear').hidden = !job.done;
+}
+
+let jobWasRunning = false;
+async function refresh() {
+  clearTimeout(pollTimer);
+  try {
+    last = await api('GET', '/api/status');
+    renderNotices(last);
+    renderStore('rig', last.stores.rig, last.mongo);
+    renderStore('town', last.stores.town, last.mongo);
+    renderJob(last.job);
+    renderSteps(last);
+    const rig = last.stores.rig;
+    const how = $('howto-addr');
+    how.replaceChildren(el('dt', {}, 'Store URL'), el('dd', {}, copyable('howto', rig.soapUrl)), el('dt', {}, 'ETP URL'), el('dd', {}, copyable('howto', rig.etpUrl)));
+    const o = $('overall');
+    o.className = `pill ${busy() ? 'busy' : rig.state === 'running' ? 'ok' : rig.installed ? 'warn' : ''}`;
+    o.textContent = busy() ? 'Working…' : rig.state === 'running' ? 'Rig store is running' : rig.installed ? 'Rig store is not running' : 'No store installed yet';
+    if (jobWasRunning && !busy()) loadWells();
+    jobWasRunning = busy();
+  } catch (e) {
+    const o = $('overall');
+    o.className = 'pill bad';
+    o.textContent = 'Not answering';
+    $('notices').replaceChildren(el('div', { class: 'notice bad', role: 'alert' }, el('span', {}, `The program behind this window did not answer: ${e.message}`), el('button', { type: 'button', onclick: () => refresh() }, 'Try again')));
+  }
+  pollTimer = setTimeout(refresh, busy() ? 1000 : 5000);
+}
+
+/** Fills the wells table with one row that says what happened and offers the next thing to do. */
+function wellsMessage(text, label, fn, bad = false) {
+  const button = label ? el('button', { type: 'button', disabled: busy(), onclick: (e) => act(e.currentTarget, fn) }, label) : null;
+  $('wells').replaceChildren(el('tr', {}, el('td', { colspan: 4, class: 'empty' }, el('div', { class: `empty-state${bad ? ' bad' : ''}` }, el('span', {}, text), button))));
+}
+
+async function loadWells() {
+  const which = $('data-which').value;
+  const body = $('wells');
+  const note = $('wells-note');
+  const s = last?.stores[which];
+  const name = which === 'rig' ? 'rig store' : 'town store';
+  if (s && s.state !== 'running') {
+    note.textContent = 'This store is not running.';
+    if (!s.installed) wellsMessage(`The ${name} is not installed yet, so there are no wells to show.`, `Go to the ${name}`, () => goTo(which));
+    else
+      wellsMessage(`The ${name} is installed but not running, so its wells cannot be read.`, 'Start', async () => {
+        await api('POST', '/api/control', { which, action: 'start' });
+        await refresh();
+      });
+    return;
+  }
+  note.textContent = 'Reading…';
+  try {
+    const r = await api('GET', `/api/wells?which=${which}`);
+    if (which === 'rig') rigWells = r.wells.length;
+    if (last) renderSteps(last);
+    body.replaceChildren(...r.wells.map((w) => el('tr', {}, el('td', {}, el('code', {}, w.uid)), el('td', {}, w.name), el('td', {}, w.status), el('td', {}, w.wellbores.map((b) => b.uid).join(', ') || '—'))));
+    note.textContent = r.wells.length ? `${r.wells.length} well${r.wells.length === 1 ? '' : 's'}, WITSML ${r.version}` : 'The store is empty. Load a sample below.';
+    if (!r.wells.length)
+      wellsMessage('No wells yet. Tick a sample below and load it, or make an empty well of your own.', 'Choose a sample', () => {
+        const first = document.querySelector('#samples input');
+        first?.scrollIntoView({ block: 'center' });
+        first?.focus({ preventScroll: true });
+      });
+  } catch (e) {
+    note.textContent = '';
+    wellsMessage(`The store did not list its wells: ${e.message}`, 'Try again', loadWells, true);
+  }
+}
+
+async function loadSampleList() {
+  const list = await api('GET', '/api/samples');
+  $('samples').replaceChildren(...list.map((s, i) => el('label', { class: 'check' }, el('input', { type: 'checkbox', id: `sample-${s.key}`, value: s.key, checked: i === 0 }), el('span', {}, el('b', {}, s.title), el('span', { class: 'muted' }, ` — ${s.detail}`)))));
+}
+
+$('seed').addEventListener('click', (e) =>
+  act(e.currentTarget, async () => {
+    const sets = [...document.querySelectorAll('#samples input:checked')].map((i) => i.value);
+    if (!sets.length) throw new Error('Tick at least one sample.');
+    $('seed-result').textContent = 'Loading…';
+    const r = await api('POST', '/api/seed', { which: $('data-which').value, sets });
+    const count = (o) => r.results.filter((x) => x.outcome === o).length;
+    const bad = r.results.filter((x) => x.outcome === 'failed');
+    $('seed-result').textContent = `${count('added') + count('updated')} loaded, ${count('already there')} already there` + (bad.length ? `, ${bad.length} refused: ${bad.map((x) => `${x.file} (${x.result} ${x.message})`).join('; ')}` : '');
+    await loadWells();
+  }),
+);
+
+$('new-create').addEventListener('click', (e) =>
+  act(e.currentTarget, async () => {
+    const r = await api('POST', '/api/well', { which: $('data-which').value, uid: $('new-uid').value, name: $('new-name').value, wellboreUid: $('new-wb').value, wellboreName: $('new-wbname').value });
+    toast(`Well ${r.well.uid}: ${r.well.outcome}. Wellbore ${r.wellbore.uid}: ${r.wellbore.outcome}.`);
+    await loadWells();
+  }),
+);
+
+for (const which of ['rig', 'town'])
+  $(`${which}-port`).addEventListener('change', (e) =>
+    act(null, async () => {
+      await api('POST', '/api/settings', { [which]: Number(e.target.value) });
+      await refresh();
+    }),
+  );
+$('wells-refresh').addEventListener('click', loadWells);
+$('data-which').addEventListener('change', loadWells);
+$('job-clear').addEventListener('click', () => act(null, async () => {
+  await api('POST', '/api/job/clear');
+  await refresh();
+}));
+
+loadSampleList().catch((e) => toast(e.message));
+refresh().then(loadWells);
+</script>
+</body>
+</html>

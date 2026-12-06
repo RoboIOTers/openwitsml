@@ -1,0 +1,16 @@
+{
+  "name": "@openwitsml/shell",
+  "version": "0.3.0",
+  "description": "Tauri desktop shell and Windows installer: bundles Node, the daemon and the screen; starts the daemon and shows it in a native window.",
+  "license": "Apache-2.0",
+  "private": true,
+  "scripts": {
+    "stage": "node ../../tools/bundle-daemon.mjs",
+    "icons": "tauri icon icon.svg",
+    "dev": "tauri dev",
+    "package": "node ../../tools/bundle-daemon.mjs && tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4"
+  }
+}

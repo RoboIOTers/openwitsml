@@ -1,0 +1,29 @@
+{
+  "name": "@openwitsml/cli",
+  "version": "0.3.0",
+  "description": "Command-line WITSML store client: connect, browse, fetch log data, run raw queries.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "openwitsml": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@openwitsml/core": "workspace:*",
+    "@openwitsml/export": "workspace:*",
+    "@openwitsml/state": "workspace:*",
+    "@openwitsml/sync-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^5.0.5"
+  }
+}

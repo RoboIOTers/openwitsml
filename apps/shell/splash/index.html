@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OpenWITSML</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f4f6f8; --fg: #1c2430; --muted: #5b6675; --bad: #b42318; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #11161d; --fg: #e6ebf1; --muted: #98a3b1; --bad: #f97066; } }
+      html, body { height: 100%; margin: 0; }
+      body { background: var(--bg); color: var(--fg); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; display: grid; place-items: center; }
+      main { max-width: 520px; padding: 24px; text-align: center; }
+      h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+      p { color: var(--muted); margin: 0; }
+      .bar { margin: 24px auto 0; width: 180px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+      .bar::after { content: ""; display: block; width: 40%; height: 100%; background: #f5a524; animation: slide 1.2s ease-in-out infinite; }
+      @keyframes slide { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      #error { display: none; color: var(--bad); white-space: pre-wrap; text-align: left; margin-top: 20px; font: 13px/1.5 Consolas, monospace; }
+      body.failed .bar { display: none; }
+      body.failed #error { display: block; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>OpenWITSML</h1>
+      <p id="status">Starting the background service…</p>
+      <div class="bar"></div>
+      <div id="error"></div>
+    </main>
+    <script>
+      // Called by the shell (main.rs) when the daemon does not come up.
+      window.showError = (message) => {
+        document.body.classList.add('failed');
+        document.getElementById('status').textContent = 'The background service did not start.';
+        document.getElementById('error').textContent = message;
+      };
+    </script>
+  </body>
+</html>

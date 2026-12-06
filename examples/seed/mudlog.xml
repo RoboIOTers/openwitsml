@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mudLogs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <mudLog uidWell="Noor-01" uidWellbore="Noor-01-WB1" uid="MUD-1">
+    <nameWell>Noor-01</nameWell>
+    <nameWellbore>Noor-01 WB1</nameWellbore>
+    <name>Mud Log</name>
+    <dTim>2026-10-24T06:00:00.000Z</dTim>
+    <mudLogCompany>Example Mudlogging</mudLogCompany>
+    <mudLogEngineers>Example Wellsite Geologist</mudLogEngineers>
+    <startMd uom="m">1200</startMd>
+    <endMd uom="m">1250</endMd>
+    <geologyInterval uid="GI1">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1200</mdTop>
+      <mdBottom uom="m">1225</mdBottom>
+      <tvdTop uom="m">1199.5</tvdTop>
+      <tvdBase uom="m">1224.4</tvdBase>
+      <lithology uid="GI1-L1">
+        <type>sandstone</type>
+        <codeLith>Ss</codeLith>
+        <lithPc uom="%">70</lithPc>
+        <description>fine grained, well sorted, trace glauconite</description>
+        <color>light grey</color>
+      </lithology>
+      <lithology uid="GI1-L2">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">30</lithPc>
+        <color>dark grey</color>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI2">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1225</mdTop>
+      <mdBottom uom="m">1250</mdBottom>
+      <tvdTop uom="m">1224.4</tvdTop>
+      <tvdBase uom="m">1248.6</tvdBase>
+      <lithology uid="GI2-L1">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">80</lithPc>
+        <description>firm, fissile, carbonaceous</description>
+        <color>black</color>
+      </lithology>
+      <lithology uid="GI2-L2">
+        <type>sandstone</type>
+        <codeLith>Ss</codeLith>
+        <lithPc uom="%">20</lithPc>
+        <color>grey</color>
+      </lithology>
+    </geologyInterval>
+    <commonData>
+      <itemState>actual</itemState>
+    </commonData>
+  </mudLog>
+</mudLogs>

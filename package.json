@@ -1,0 +1,32 @@
+{
+  "name": "openwitsml",
+  "private": true,
+  "version": "0.3.0",
+  "description": "Open-source WITSML client for the rig: browse, query, stream and sync WITSML stores (WITSML 1.3.1.1 / 1.4.1.1 over SOAP, ETP 1.1 and 1.2, WITSML 2.x read).",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "packageManager": "pnpm@12.15.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RoboIOTers/openwitsml.git"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "dev:daemon": "pnpm --filter @openwitsml/daemon dev",
+    "dev:desktop": "pnpm --filter @openwitsml/desktop dev",
+    "package:desktop": "pnpm build && pnpm --filter @openwitsml/shell package",
+    "package:lab": "pnpm build && node tools/bundle-lab.mjs",
+    "package:all": "node tools/bundle-all.mjs",
+    "release:desktop": "node tools/release-desktop.mjs",
+    "set-version": "node tools/set-version.mjs",
+    "cli": "node packages/cli/dist/index.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "typescript": "^5.6.3"
+  }
+}

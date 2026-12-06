@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>OpenWITSML</title>
+    <style>
+      :root { color-scheme: light dark; --bg: #f3f6f8; --fg: #17252d; --muted: #586a73; --bad: #b3261e; }
+      @media (prefers-color-scheme: dark) { :root { --bg: #0e171b; --fg: #e4ecef; --muted: #9ab0b8; --bad: #f58a80; } }
+      html, body { height: 100%; margin: 0; }
+      body { background: var(--bg); color: var(--fg); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; display: grid; place-items: center; }
+      main { max-width: 560px; padding: 24px; text-align: center; }
+      p { color: var(--muted); margin: 0; }
+      #error { display: none; color: var(--bad); white-space: pre-wrap; text-align: left; margin-top: 20px; font: 13px/1.5 Consolas, monospace; }
+      body.failed #error { display: block; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p id="status">Starting…</p>
+      <div id="error"></div>
+    </main>
+    <script>
+      // Called by the window host (main.rs) when the program's server does not come up.
+      window.showError = (message) => {
+        document.body.classList.add('failed');
+        document.getElementById('status').textContent = 'The program could not start.';
+        document.getElementById('error').textContent = message;
+      };
+    </script>
+  </body>
+</html>

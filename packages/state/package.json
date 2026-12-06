@@ -1,0 +1,34 @@
+{
+  "name": "@openwitsml/state",
+  "version": "0.3.0",
+  "description": "Durable local state for OpenWITSML: connections, sync jobs, checkpoints, audit trail and sync events in one SQLite file (node:sqlite, no native build).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@openwitsml/sync-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^5.0.5"
+  }
+}

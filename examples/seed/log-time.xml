@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <log uidWell="Noor-01" uidWellbore="Noor-01-WB1" uid="TIME-1">
+    <nameWell>Noor-01</nameWell>
+    <nameWellbore>Noor-01 WB1</nameWellbore>
+    <name>Realtime Time Log</name>
+    <serviceCompany>Example EDR</serviceCompany>
+    <indexType>date time</indexType>
+    <startDateTimeIndex>2026-10-24T08:00:00.000Z</startDateTimeIndex>
+    <endDateTimeIndex>2026-10-24T08:00:11.000Z</endDateTimeIndex>
+    <direction>increasing</direction>
+    <indexCurve>TIME</indexCurve>
+    <nullValue>-999.25</nullValue>
+    <logCurveInfo uid="TIME">
+      <mnemonic>TIME</mnemonic>
+      <unit>unitless</unit>
+      <curveDescription>Time index</curveDescription>
+      <typeLogData>date time</typeLogData>
+    </logCurveInfo>
+    <logCurveInfo uid="DEPT">
+      <mnemonic>DEPT</mnemonic>
+      <classWitsml>bit depth</classWitsml>
+      <unit>m</unit>
+      <curveDescription>Bit depth</curveDescription>
+      <typeLogData>double</typeLogData>
+    </logCurveInfo>
+    <logCurveInfo uid="ROP">
+      <mnemonic>ROP</mnemonic>
+      <classWitsml>rate of penetration</classWitsml>
+      <unit>m/h</unit>
+      <curveDescription>Rate of penetration</curveDescription>
+      <typeLogData>double</typeLogData>
+    </logCurveInfo>
+    <logCurveInfo uid="WOB">
+      <mnemonic>WOB</mnemonic>
+      <classWitsml>weight on bit</classWitsml>
+      <unit>klbf</unit>
+      <curveDescription>Weight on bit</curveDescription>
+      <typeLogData>double</typeLogData>
+    </logCurveInfo>
+    <logCurveInfo uid="RPM">
+      <mnemonic>RPM</mnemonic>
+      <classWitsml>rotary speed</classWitsml>
+      <unit>rpm</unit>
+      <curveDescription>Surface RPM</curveDescription>
+      <typeLogData>double</typeLogData>
+    </logCurveInfo>
+    <logCurveInfo uid="SPP">
+      <mnemonic>SPP</mnemonic>
+      <classWitsml>standpipe pressure</classWitsml>
+      <unit>kPa</unit>
+      <curveDescription>Standpipe pressure</curveDescription>
+      <typeLogData>double</typeLogData>
+    </logCurveInfo>
+    <logData>
+      <mnemonicList>TIME,DEPT,ROP,WOB,RPM,SPP</mnemonicList>
+      <unitList>unitless,m,m/h,klbf,rpm,kPa</unitList>
+      <data>2026-10-24T08:00:00.000Z,1250.00,12.4,18.2,120,17850</data>
+      <data>2026-10-24T08:00:01.000Z,1250.00,12.6,18.4,120,17870</data>
+      <data>2026-10-24T08:00:02.000Z,1250.01,12.9,18.1,121,17890</data>
+      <data>2026-10-24T08:00:03.000Z,1250.01,13.1,18.6,121,17910</data>
+      <data>2026-10-24T08:00:04.000Z,1250.02,13.0,18.8,120,17900</data>
+      <data>2026-10-24T08:00:05.000Z,1250.02,,19.0,120,17930</data>
+      <data>2026-10-24T08:00:06.000Z,1250.03,12.8,18.9,119,17920</data>
+      <data>2026-10-24T08:00:07.000Z,1250.03,12.7,18.7,120,17880</data>
+      <data>2026-10-24T08:00:08.000Z,1250.04,12.5,18.5,120,17860</data>
+      <data>2026-10-24T08:00:09.000Z,1250.04,12.3,18.3,121,17840</data>
+      <data>2026-10-24T08:00:10.000Z,1250.05,12.2,18.2,121,17830</data>
+      <data>2026-10-24T08:00:11.000Z,1250.05,12.4,18.4,120,17850</data>
+    </logData>
+    <commonData>
+      <itemState>actual</itemState>
+    </commonData>
+  </log>
+</logs>

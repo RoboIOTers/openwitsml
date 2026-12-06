@@ -1,0 +1,45 @@
+{
+  "id": "pds-local-demo",
+  "name": "Noor-01 rig to town (PDS local, re-uid)",
+  "enabled": false,
+  "source": {
+    "url": "http://localhost:8085/WitsmlStore.svc",
+    "uidWell": "Noor-01",
+    "uidWellbore": "Noor-01-WB1"
+  },
+  "targets": [
+    {
+      "id": "town",
+      "name": "Town store (same PDS instance, different well uid)",
+      "store": { "url": "http://localhost:8085/WitsmlStore.svc" },
+      "well": { "uid": "Noor-01-TOWN", "name": "Noor-01 (town copy)" },
+      "wellbore": { "uid": "Noor-01-TOWN-WB1", "name": "Noor-01 WB1 (town copy)" },
+      "timeLog": {
+        "sourceUid": "TIME-1",
+        "targetName": "Town Time Log",
+        "channels": [
+          { "source": "DEPT", "target": "BDEP", "targetUnit": "ft", "targetDescription": "Bit depth (ft)" },
+          { "source": "ROP", "targetUnit": "ft/h" },
+          { "source": "WOB", "targetUnit": "kN" },
+          { "source": "SPP", "target": "SPPA", "targetUnit": "psi" },
+          { "source": "RPM" }
+        ],
+        "batch": { "maxRows": 5 }
+      },
+      "depthLog": {
+        "sourceUid": "DEPTH-1",
+        "targetName": "Town Depth Log"
+      },
+      "trajectory": {
+        "sourceUid": "TRAJ-1",
+        "targetName": "Town Survey"
+      },
+      "mudLog": {
+        "sourceUid": "MUD-1",
+        "targetName": "Town Mud Log"
+      }
+    }
+  ],
+  "intervals": { "timeLog": 5000, "depthLog": 15000, "trajectory": 60000, "mudLog": 60000 },
+  "gapScan": { "enabled": true, "lookbackTime": "PT6H", "lookbackDepth": 500, "everySeconds": 900 }
+}

@@ -1,0 +1,523 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWITSML Quick Tour</title>
+<meta name="description" content="A two-minute animated tour of OpenWITSML: what the three programs are, how to install them, how to run the rig simulator, and how the screen is laid out.">
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #eef1f4; --surface: #ffffff; --raised: #f6f8fa; --line: #d5dbe1; --line-strong: #808c99;
+    --text: #1a232d; --text-subtle: #5b6672; --accent: #0a6a94; --accent-subtle: #e2f0f7; --on-accent: #fff;
+    --amber: #f5a524; --navy: #12355b; --ok: #2a7a48; --shadow: 0 10px 40px rgba(16,24,40,.18);
+    --sans: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    --mono: ui-monospace, 'Cascadia Mono', Consolas, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #101418; --surface: #171c22; --raised: #1d232a; --line: #29313a; --line-strong: #5f6b78;
+      --text: #e2e7ec; --text-subtle: #9aa6b2; --accent: #5fb4e0; --accent-subtle: #16303f; --on-accent: #0c1116;
+      --ok: #5cc48a; --shadow: 0 10px 40px rgba(0,0,0,.6);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101418; --surface: #171c22; --raised: #1d232a; --line: #29313a; --line-strong: #5f6b78;
+    --text: #e2e7ec; --text-subtle: #9aa6b2; --accent: #5fb4e0; --accent-subtle: #16303f; --on-accent: #0c1116;
+    --ok: #5cc48a; --shadow: 0 10px 40px rgba(0,0,0,.6);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 var(--sans); }
+  a { color: var(--accent); }
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+  header.top { display: flex; align-items: center; gap: 14px; padding: 22px 0 8px; }
+  header.top img { width: 40px; height: 40px; }
+  header.top h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.9rem); line-height: 1.15; }
+  header.top p { margin: 2px 0 0; color: var(--text-subtle); }
+  header.top .links { margin-left: auto; display: flex; gap: 14px; font-size: .95rem; white-space: nowrap; }
+  @media (max-width: 720px) { header.top .links { display: none; } }
+
+  /* the player */
+  .player { margin: 14px 0 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; }
+  .chapters { display: flex; gap: 4px; padding: 10px 12px 0; overflow-x: auto; scrollbar-width: none; }
+  .chapters button { flex: 1 0 auto; border: 0; background: none; color: var(--text-subtle); font: 600 .78rem/1.2 var(--sans); padding: 6px 8px 8px; cursor: pointer; border-radius: 6px 6px 0 0; position: relative; white-space: nowrap; }
+  .chapters button .bar { position: absolute; left: 6px; right: 6px; bottom: 0; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+  .chapters button .bar i { position: absolute; inset: 0 auto 0 0; width: 0; background: var(--accent); }
+  .chapters button.done .bar i { width: 100%; }
+  .chapters button.on { color: var(--text); }
+  .chapters button:hover { color: var(--text); background: var(--raised); }
+
+  .stage { position: relative; aspect-ratio: 16 / 10; margin: 10px 12px 0; border-radius: 10px; overflow: hidden; background: #0b1520; container-type: inline-size; border: 1px solid var(--line); }
+  .scene { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease; pointer-events: none; }
+  .scene.on { opacity: 1; pointer-events: auto; }
+  .shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dim { position: absolute; inset: 0; background: rgba(8,14,22,.0); transition: background .4s; }
+  .dim.on { background: rgba(8,14,22,.38); }
+
+  /* pointer, rings and numbered callouts, all positioned in % of the stage */
+  .cursor { position: absolute; left: 50%; top: 50%; width: 3.2cqw; height: 3.2cqw; margin: -.2cqw 0 0 -.4cqw; z-index: 20; transition: left .9s cubic-bezier(.45,.05,.25,1), top .9s cubic-bezier(.45,.05,.25,1), opacity .3s; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); opacity: 0; }
+  .cursor.on { opacity: 1; }
+  .ripple { position: absolute; width: 5cqw; height: 5cqw; margin: -2.5cqw 0 0 -2.5cqw; border-radius: 50%; border: .35cqw solid var(--amber); z-index: 19; animation: ripple .7s ease-out forwards; pointer-events: none; }
+  @keyframes ripple { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+  .ring { position: absolute; z-index: 10; border: .3cqw solid var(--amber); border-radius: 1cqw; box-shadow: 0 0 0 100cqw rgba(8,14,22,.42); transition: left .6s ease, top .6s ease, width .6s ease, height .6s ease, opacity .35s; opacity: 0; pointer-events: none; }
+  .ring.on { opacity: 1; }
+  .callout { position: absolute; z-index: 15; display: flex; align-items: center; gap: .8cqw; transform: translateY(-50%) scale(.85); opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none; }
+  .callout.on { opacity: 1; transform: translateY(-50%) scale(1); }
+  .callout b { flex: none; display: grid; place-items: center; width: 3.1cqw; height: 3.1cqw; border-radius: 50%; background: var(--amber); color: #2b1d00; font: 700 1.7cqw/1 var(--sans); box-shadow: 0 0 0 .35cqw rgba(255,255,255,.85); }
+  .callout span { background: #10202f; color: #f2f5f8; font: 600 1.55cqw/1.25 var(--sans); padding: .7cqw 1.1cqw; border-radius: .8cqw; box-shadow: 0 .4cqw 1.6cqw rgba(0,0,0,.4); max-width: 30cqw; }
+  .callout.left { flex-direction: row-reverse; transform-origin: right center; }
+
+  /* scene: the three programs */
+  .diagram { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, #17426e 0%, #0b1a2b 70%); color: #eaf1f8; font-family: var(--sans); }
+  .diagram h2 { position: absolute; left: 0; right: 0; top: 5cqw; margin: 0; text-align: center; font-size: 3.2cqw; letter-spacing: -.02em; }
+  .diagram h2 em { font-style: normal; color: var(--amber); }
+  .node { position: absolute; width: 22cqw; padding: 1.6cqw 1.6cqw 1.4cqw; border-radius: 1.6cqw; background: rgba(255,255,255,.07); border: .15cqw solid rgba(255,255,255,.22); opacity: 0; transform: translateY(1.5cqw); transition: opacity .6s, transform .6s; }
+  .node.on { opacity: 1; transform: none; }
+  .node .ic { width: 4.4cqw; height: 4.4cqw; border-radius: 1.1cqw; display: grid; place-items: center; margin-bottom: 1cqw; }
+  .node .ic svg { width: 2.8cqw; height: 2.8cqw; }
+  .node h3 { margin: 0 0 .5cqw; font-size: 2cqw; line-height: 1.2; }
+  .node p { margin: 0; font-size: 1.4cqw; line-height: 1.4; color: #b9c8d8; }
+  .node.main { background: var(--amber); color: #2b1d00; border-color: var(--amber); }
+  .node.main p { color: #4a3300; }
+  .node .tag { display: inline-block; margin-top: .9cqw; font: 700 1.05cqw/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; padding: .45cqw .8cqw; border-radius: 99cqw; background: rgba(255,255,255,.14); }
+  .node.main .tag { background: rgba(0,0,0,.12); }
+  svg.flows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  svg.flows path { fill: none; stroke: #8fc6ea; stroke-width: .28; stroke-dasharray: 1.2 1; opacity: 0; transition: opacity .6s; }
+  svg.flows path.on { opacity: 1; animation: flow 1.1s linear infinite; }
+  svg.flows text { fill: #b9c8d8; font: 600 1.5px var(--sans); opacity: 0; transition: opacity .6s; }
+  svg.flows text.on { opacity: 1; }
+  @keyframes flow { to { stroke-dashoffset: -2.2; } }
+
+  /* scene: a browser at the releases page, and the setup window */
+  .desk { position: absolute; inset: 0; background: linear-gradient(160deg, #1e5a8a, #0d2a45 60%, #0b1a2b); }
+  .win { position: absolute; background: #fff; color: #1a232d; border-radius: 1cqw; box-shadow: 0 2cqw 5cqw rgba(0,0,0,.5); overflow: hidden; font-family: var(--sans); }
+  .win .bar { display: flex; align-items: center; gap: .8cqw; height: 3.6cqw; padding: 0 1.2cqw; background: #eef1f4; border-bottom: .1cqw solid #d5dbe1; font-size: 1.3cqw; color: #5b6672; }
+  .win .bar .dots { display: flex; gap: .6cqw; }
+  .win .bar .dots i { width: 1cqw; height: 1cqw; border-radius: 50%; background: #c9d1da; }
+  .win .bar .url { flex: 1; background: #fff; border: .1cqw solid #d5dbe1; border-radius: 99cqw; padding: .4cqw 1.2cqw; font-family: var(--mono); font-size: 1.2cqw; color: #1a232d; }
+  .rel { padding: 2.2cqw 3cqw; }
+  .rel h4 { margin: 0 0 .3cqw; font-size: 2.4cqw; }
+  .rel .sub { color: #5b6672; font-size: 1.3cqw; margin-bottom: 1.6cqw; }
+  .rel .lbl { display: inline-block; background: #e6f4ea; color: #1f7a45; font: 700 1.05cqw/1 var(--sans); padding: .4cqw .8cqw; border-radius: 99cqw; margin-left: .8cqw; vertical-align: .3cqw; }
+  .rel ul { list-style: none; margin: 0; padding: 0; border: .1cqw solid #d5dbe1; border-radius: .8cqw; overflow: hidden; }
+  .rel li { display: flex; justify-content: space-between; padding: 1.05cqw 1.4cqw; border-top: .1cqw solid #e3e8ee; font-size: 1.35cqw; }
+  .rel li:first-child { border-top: 0; }
+  .rel li span:first-child { font-family: var(--mono); color: #0a6a94; font-weight: 600; }
+  .rel li span:last-child { color: #5b6672; }
+  .rel li.hot { background: #fff7e6; }
+  .setup { left: 8cqw; top: 8cqw; width: 56cqw; height: 44cqw; }
+  .setup .body { display: grid; grid-template-columns: 16cqw 1fr; height: calc(100% - 3.6cqw - 6cqw); }
+  .setup .side { background: linear-gradient(180deg, #12355b, #0b1a2b); display: grid; place-items: center; }
+  .setup .side img { width: 9cqw; height: 9cqw; }
+  .setup .pg { position: relative; padding: 2.4cqw 2.6cqw; font-size: 1.35cqw; line-height: 1.45; }
+  .setup .pg > div { position: absolute; inset: 2.4cqw 2.6cqw; opacity: 0; transition: opacity .4s; }
+  .setup .pg > div.on { opacity: 1; }
+  .setup h5 { margin: 0 0 1cqw; font-size: 2.1cqw; }
+  .setup .tick { display: flex; align-items: center; gap: 1cqw; padding: .8cqw 1cqw; border: .1cqw solid #d5dbe1; border-radius: .6cqw; margin: .7cqw 0; }
+  .setup .tick i { width: 1.8cqw; height: 1.8cqw; border-radius: .35cqw; background: #0a6a94; display: grid; place-items: center; color: #fff; font: 700 1.3cqw/1 var(--sans); font-style: normal; }
+  .setup .tick small { color: #5b6672; margin-left: auto; font-size: 1.1cqw; }
+  .setup .prog { height: 1.4cqw; border-radius: 99cqw; background: #e3e8ee; overflow: hidden; margin: 1.4cqw 0 1cqw; }
+  .setup .prog i { display: block; height: 100%; width: 0; background: #2a7a48; transition: width 3.2s linear; }
+  .setup .prog.go i { width: 100%; }
+  .setup .log { font-family: var(--mono); font-size: 1.1cqw; color: #5b6672; line-height: 1.6; }
+  .setup .foot { display: flex; justify-content: flex-end; gap: 1cqw; height: 6cqw; align-items: center; padding: 0 2cqw; border-top: .1cqw solid #e3e8ee; background: #f6f8fa; }
+  .setup .foot span { padding: .7cqw 2cqw; border-radius: .5cqw; border: .1cqw solid #b8c2cf; font-size: 1.3cqw; background: #fff; }
+  .setup .foot span.pri { background: #0a6a94; color: #fff; border-color: #0a6a94; font-weight: 600; }
+  .note { position: absolute; right: 3cqw; bottom: 6cqw; width: 29cqw; background: rgba(16,32,47,.92); color: #e6edf4; border: .15cqw solid var(--amber); border-radius: 1.2cqw; padding: 1.4cqw 1.6cqw; font-size: 1.35cqw; line-height: 1.45; opacity: 0; transform: translateY(1cqw); transition: opacity .5s, transform .5s; }
+  .note.on { opacity: 1; transform: none; }
+  .note b { color: var(--amber); }
+
+  /* scene: the end card */
+  .endcard { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 1.6cqw; background: radial-gradient(120% 90% at 50% 0%, #17426e 0%, #0b1a2b 70%); color: #eaf1f8; padding: 4cqw; }
+  .endcard h2 { margin: 0; font-size: 4cqw; }
+  .endcard p { margin: 0 auto; max-width: 60cqw; font-size: 1.7cqw; color: #b9c8d8; }
+  .endcard .row { display: flex; gap: 1.4cqw; justify-content: center; flex-wrap: wrap; margin-top: 1cqw; }
+  .endcard a { display: inline-flex; align-items: center; gap: .8cqw; padding: 1.2cqw 2.2cqw; border-radius: 1cqw; font: 700 1.7cqw/1 var(--sans); text-decoration: none; }
+  .endcard a.pri { background: var(--amber); color: #2b1d00; }
+  .endcard a.sec { border: .15cqw solid rgba(255,255,255,.4); color: #fff; }
+
+  /* caption and controls */
+  .caption { min-height: 5.4em; padding: 14px 18px 4px; display: grid; gap: 2px; }
+  .caption .t { font-weight: 700; font-size: 1.15rem; }
+  .caption .c { color: var(--text); font-size: 1.05rem; transition: opacity .3s; }
+  .controls { display: flex; align-items: center; gap: 8px; padding: 6px 12px 12px; }
+  .controls button { display: inline-grid; place-items: center; min-width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--raised); color: var(--text); cursor: pointer; font: 600 .95rem/1 var(--sans); padding: 0 12px; }
+  .controls button:hover { border-color: var(--line-strong); }
+  .controls button.play { background: var(--accent); color: var(--on-accent); border-color: var(--accent); min-width: 96px; }
+  .controls .where { margin-left: auto; color: var(--text-subtle); font-size: .9rem; }
+  .controls svg { width: 18px; height: 18px; }
+  :where(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* transcript */
+  .transcript { margin: 28px 0 48px; }
+  .transcript h2 { font-size: 1.35rem; margin: 0 0 6px; }
+  .transcript > p { color: var(--text-subtle); margin: 0 0 14px; }
+  .transcript ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+  .transcript li { counter-increment: s; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px 14px 58px; position: relative; }
+  .transcript li::before { content: counter(s); position: absolute; left: 16px; top: 14px; width: 28px; height: 28px; border-radius: 50%; background: var(--navy); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .9rem; }
+  .transcript li h3 { margin: 0 0 4px; font-size: 1.05rem; }
+  .transcript li p { margin: 0; color: var(--text-subtle); }
+  .transcript li button { margin-top: 6px; border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font: 600 .9rem var(--sans); }
+  footer { color: var(--text-subtle); font-size: .9rem; padding: 0 0 40px; }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor, .ring, .callout, .node, .scene, .note, .setup .prog i { transition: none !important; }
+    svg.flows path.on { animation: none; }
+    .ripple { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <img src="../assets/logo.svg" alt="">
+    <div>
+      <h1>OpenWITSML Quick Tour</h1>
+      <p>Two minutes: what each program is for, how to install it, how to run the rig simulator, and how the screen is laid out.</p>
+    </div>
+    <nav class="links">
+      <a href="https://github.com/RoboIOTers/openwitsml/releases/latest">Download</a>
+      <a href="../">Website</a>
+      <a href="https://github.com/RoboIOTers/openwitsml">GitHub</a>
+    </nav>
+  </header>
+
+  <section class="player" aria-label="Animated tour">
+    <div class="chapters" id="chapters" role="tablist" aria-label="Chapters"></div>
+    <div class="stage" id="stage" aria-live="off">
+
+      <!-- 0: the three programs -->
+      <div class="scene" data-scene="programs">
+        <div class="diagram">
+          <h2>Three programs, <em>one job</em>: rig data safely in town</h2>
+          <svg class="flows" viewBox="0 0 100 62.5" preserveAspectRatio="none" aria-hidden="true">
+            <path data-k="f1" d="M27 38 C 31 38, 33 38, 38.5 38"/>
+            <text data-k="f1" x="29" y="35.6">live rows</text>
+            <path data-k="f2" d="M61.5 38 C 66 38, 68 38, 72.5 38"/>
+            <text data-k="f2" x="63" y="35.6">sync</text>
+          </svg>
+          <div class="node" data-k="sim" style="left:4cqw; top:22cqw">
+            <div class="ic" style="background:#2d4f73"><svg viewBox="0 0 24 24" fill="none" stroke="#f5a524" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 7 21M12 3l5 18M8.5 15h7M9.6 10.5h4.8"/></svg></div>
+            <h3>Rig Simulator</h3>
+            <p>A pretend drilling rig. It drills well Noor-SIM-1 and sends live data, so you can practise without a rig.</p>
+            <span class="tag">for practice</span>
+          </div>
+          <div class="node main" data-k="app" style="left:39cqw; top:20cqw">
+            <div class="ic" style="background:#12355b"><svg viewBox="0 0 24 24" fill="none" stroke="#f5a524" stroke-width="2" stroke-linecap="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg></div>
+            <h3>OpenWITSML</h3>
+            <p>The program you use every day: browse stores, watch logs live, copy rig data to town and get an alarm when it falls behind.</p>
+            <span class="tag">the real thing</span>
+          </div>
+          <div class="node" data-k="store" style="left:74cqw; top:22cqw">
+            <div class="ic" style="background:#2d4f73"><svg viewBox="0 0 24 24" fill="none" stroke="#8fc6ea" stroke-width="2"><path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div>
+            <h3>Practice Store</h3>
+            <p>Puts a WITSML store on your PC with sample wells Noor-01 and Noor-02, plus a second "town" store.</p>
+            <span class="tag">for practice</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1: download -->
+      <div class="scene" data-scene="download">
+        <div class="desk">
+          <div class="win" style="left:7cqw; top:5cqw; width:86cqw; height:52cqw">
+            <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="url">github.com/RoboIOTers/openwitsml/releases/latest</span></div>
+            <div class="rel">
+              <h4>OpenWITSML 0.3.0 <span class="lbl">Latest</span></h4>
+              <div class="sub">Assets: pick one file</div>
+              <ul>
+                <li class="hot" data-k="aio"><span>OpenWITSML-All-in-One_0.3.0_x64-setup.exe</span><span>all three programs · start here</span></li>
+                <li><span>OpenWITSML_0.3.0_x64-setup.exe</span><span>OpenWITSML only</span></li>
+                <li><span>OpenWITSML_0.3.0_x64_en-US.msi</span><span>for IT deployment</span></li>
+                <li><span>OpenWITSML-Practice-Store_0.3.0_x64-setup.exe</span><span>practice store only</span></li>
+                <li><span>OpenWITSML-Rig-Simulator_0.3.0_x64-setup.exe</span><span>rig simulator only</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2: install -->
+      <div class="scene" data-scene="install">
+        <div class="desk">
+          <div class="win setup">
+            <div class="bar"><span>OpenWITSML 0.3.0 Setup</span></div>
+            <div class="body">
+              <div class="side"><img src="../assets/logo.svg" alt=""></div>
+              <div class="pg">
+                <div data-k="p1"><h5>OpenWITSML 0.3.0</h5>This sets up OpenWITSML and the two programs for trying it without a rig. They install for your Windows user only: no administrator rights needed.<br><br>Windows may say the file is not signed yet: choose <b>More info → Run anyway</b>.</div>
+                <div data-k="p2"><h5>Choose what to install</h5>
+                  <div class="tick"><i>✓</i> OpenWITSML <small>the client</small></div>
+                  <div class="tick"><i>✓</i> Practice Store <small>for practising</small></div>
+                  <div class="tick"><i>✓</i> Rig Simulator <small>for practising</small></div>
+                  On a rig PC that talks to a real store you only need OpenWITSML.</div>
+                <div data-k="p3"><h5>Installing</h5><div class="prog" data-k="prog"><i></i></div>
+                  <div class="log">Installing OpenWITSML 0.3.0 …<br>Installing OpenWITSML Practice Store 0.3.0 …<br>Installing OpenWITSML Rig Simulator 0.3.0 …</div></div>
+                <div data-k="p4"><h5>Done</h5>The three programs are in the Start menu and on the desktop. Each one can be removed on its own from Windows Settings.</div>
+              </div>
+            </div>
+            <div class="foot"><span>Back</span><span class="pri" data-k="btn">Next</span><span>Cancel</span></div>
+          </div>
+          <div class="note" data-k="upg"><b>Already have an older version?</b> Run the new setup the same way. It says <b>Upgrade</b> and keeps your stores, sync jobs and settings.</div>
+        </div>
+      </div>
+
+      <!-- 3..10: real screens -->
+      <div class="scene" data-scene="store"><img class="shot" src="img/store.jpg" alt="The Practice Store window: four steps, a picture of what is running, and the two stores"></div>
+      <div class="scene" data-scene="sim"><img class="shot" src="img/sim.jpg" alt="The Rig Simulator window with the rig and the WITS0 feed running"></div>
+      <div class="scene" data-scene="firstrun"><img class="shot" src="img/first-run.jpg" alt="OpenWITSML on first start: a welcome checklist on Monitor"></div>
+      <div class="scene" data-scene="addstore"><img class="shot" src="img/add-store.jpg" alt="Adding a store: name, address, user name and password"></div>
+      <div class="scene" data-scene="layout"><img class="shot" src="img/browse-log.jpg" alt="OpenWITSML Browse: the rail, the stores, the tree, a log as tracks, the status bar"></div>
+      <div class="scene" data-scene="live"><img class="shot" src="img/follow-live.jpg" alt="Following the simulated rig live over ETP"></div>
+      <div class="scene" data-scene="sync"><img class="shot" src="img/sync.jpg" alt="Sync: a job copying Noor-01 from the rig store to the town store"></div>
+      <div class="scene" data-scene="monitor"><img class="shot" src="img/monitor.jpg" alt="Monitor: alarms, jobs, feeds, and how far town is behind the rig"></div>
+      <div class="scene" data-scene="palette"><img class="shot" src="img/palette.jpg" alt="The command palette, opened with Ctrl K"></div>
+
+      <!-- 12: end -->
+      <div class="scene" data-scene="end">
+        <div class="endcard">
+          <h2>That is the whole tour.</h2>
+          <p>Download the all-in-one setup, follow the five steps, and you have rig data flowing to town on your own PC in about twenty minutes.</p>
+          <div class="row">
+            <a class="pri" href="https://github.com/RoboIOTers/openwitsml/releases/latest">⬇ Download</a>
+            <a class="sec" href="https://github.com/RoboIOTers/openwitsml">★ Star on GitHub</a>
+            <a class="sec" href="https://github.com/RoboIOTers/openwitsml/blob/main/docs/GETTING-STARTED.md">Read the guide</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="dim" id="dim"></div>
+      <div class="ring" id="ring"></div>
+      <div id="callouts"></div>
+      <svg class="cursor" id="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2l15 11-6.5 1.2L16 21l-3 1.4-3.6-6.8L4 20z" fill="#fff" stroke="#10202f" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    </div>
+
+    <div class="caption" aria-live="polite">
+      <div class="t" id="capTitle"></div>
+      <div class="c" id="capText"></div>
+    </div>
+    <div class="controls">
+      <button id="prev" aria-label="Previous chapter" title="Previous (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button id="play" class="play" aria-label="Pause">Pause</button>
+      <button id="next" aria-label="Next chapter" title="Next (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button>
+      <button id="replay" title="Play this chapter again">Replay</button>
+      <span class="where" id="where"></span>
+    </div>
+  </section>
+
+  <section class="transcript">
+    <h2>The tour in words</h2>
+    <p>Everything the animation shows, step by step. Click a step to jump the player to it.</p>
+    <ol id="transcript"></ol>
+  </section>
+
+  <footer>OpenWITSML · Created by Imranul Haque Noor · Apache-2.0 · <a href="https://github.com/RoboIOTers/openwitsml">github.com/RoboIOTers/openwitsml</a></footer>
+</div>
+
+<script>
+// Each chapter: a scene, a title, a summary for the transcript, and timed beats.
+// Positions are % of the stage (x, y) and boxes are [x, y, w, h] in %.
+const CH = [
+  { scene: 'programs', title: 'What each program is for', summary: 'OpenWITSML is the program you use every day. The Practice Store and the Rig Simulator exist so you can try everything on one PC, without a rig or a company store.', beats: [
+    [0, { cap: 'OpenWITSML comes with two helper programs. Here is what each one does.' }],
+    [900, { show: 'sim', cap: 'The Rig Simulator is a pretend drilling rig. It drills well Noor-SIM-1 and sends live data.' }],
+    [3600, { show: 'store', cap: 'The Practice Store puts a WITSML store on your PC, with sample wells Noor-01 and Noor-02, and a second store that plays the office in town.' }],
+    [6600, { show: 'app', cap: 'OpenWITSML is the real thing: it browses stores, follows logs live and copies rig data to town.' }],
+    [9200, { show: 'f1', cap: 'Live rows go from the rig into OpenWITSML…' }],
+    [10800, { show: 'f2', cap: '…and OpenWITSML keeps the town copy up to date. On a real job you only need OpenWITSML.' }],
+  ], dur: 14000 },
+  { scene: 'download', title: 'Download', summary: 'Open the Releases page of the GitHub repository and download OpenWITSML-All-in-One_<version>_x64-setup.exe. It carries all three programs.', beats: [
+    [0, { cur: [50, 50], cap: 'Open the Releases page on GitHub. The newest version is at the top.' }],
+    [1500, { cur: [30, 33], ring: [10, 29.6, 80, 6.8], cap: 'Download the All-in-One setup. It carries all three programs.' }],
+    [3300, { click: true }],
+    [4200, { cap: 'The other files are the same programs one at a time, and an MSI for IT departments.' , ring: [10, 36.5, 80, 27.7] }],
+  ], dur: 8000 },
+  { scene: 'install', title: 'Install', summary: 'Run the setup. Keep all three programs ticked and click through. No administrator rights are needed. If an older version is installed, the same setup offers Upgrade and keeps your data.', beats: [
+    [0, { show: 'p1', btn: 'Next', cur: [40, 60], cap: 'Run the setup file. If Windows says the file is not signed yet, choose More info, then Run anyway.' }],
+    [2600, { cur: [47, 78.5], click: true }],
+    [3000, { hide: 'p1', show: 'p2', btn: 'Install', cap: 'Keep all three ticked. On a rig PC that only talks to a real store, OpenWITSML alone is enough.' }],
+    [6000, { click: true }],
+    [6400, { hide: 'p2', show: 'p3', go: 'prog', btn: 'Next', cap: 'It installs for your Windows user only. No administrator rights are needed.' }],
+    [10000, { hide: 'p3', show: 'p4', btn: 'Finish', cap: 'Done. Each program has its own Start menu entry.' }],
+    [11000, { show: 'upg', cap: 'Already have an older version? Run the new setup the same way: it offers Upgrade and keeps your stores, jobs and settings.' }],
+  ], dur: 15500 },
+  { scene: 'store', title: 'Practice Store', summary: 'Open OpenWITSML Practice Store and follow its four steps: Install the store (Windows asks for administrator rights once), Start, Load the ticked samples, and Add the town store. The picture shows what is running on the PC.', beats: [
+    [0, { cap: 'Open OpenWITSML Practice Store. Four numbered steps across the top show what is done and what is next.' , ring: [4.5, 15, 91, 12.8] }],
+    [3200, { callout: [1, 7, 21, 'Install the store'] }],
+    [4000, { callout: [2, 29.6, 21, 'Start it'] }],
+    [4800, { callout: [3, 52, 21, 'Load the sample wells'] }],
+    [5600, { callout: [4, 74.6, 21, 'Connect from OpenWITSML'] }],
+    [7200, { clear: true, ring: [5, 29.5, 90, 53.5], cap: 'The picture shows what is running on this PC and how the pieces connect. A moving line means both ends are up. Click an address to copy it.' }],
+    [11500, { ring: null, cap: 'Below it, each store has its addresses with Copy buttons, and Start, Stop and Repair.' }],
+  ], dur: 14500 },
+  { scene: 'sim', title: 'Rig Simulator', summary: 'Open OpenWITSML Rig Simulator and press Start the rig. It drills well Noor-SIM-1, sends 19 curves over ETP 1.2 and, if you start the feed, WITS0. "On the rig now" shows the live values.', beats: [
+    [0, { cap: 'Open OpenWITSML Rig Simulator and press Start the rig. It begins drilling well Noor-SIM-1.' , cur: [80, 60] }],
+    [2200, { ring: [71.5, 1.6, 15.8, 3.9], cur: [79, 4] , cap: 'The status at the top says what is running: here the rig and its WITS0 feed.' }],
+    [5200, { ring: [5, 23.5, 25, 33.5], cur: [17, 30], cap: 'The rig sends live rows over ETP 1.2 at the address shown. The WITS0 feed sends the same data the older way.' }],
+    [8800, { ring: [56.3, 70.5, 39, 30], cur: [70, 85], cap: '"On the rig now" shows the live values: depth, rate of penetration, weight on bit, pump pressure and more.' }],
+  ], dur: 12500 },
+  { scene: 'firstrun', title: 'Open OpenWITSML', summary: 'Open OpenWITSML. On first start Monitor shows a welcome checklist: add a store, open a log, create a sync job, set alarms.', beats: [
+    [0, { cap: 'Now open OpenWITSML. The first time, Monitor shows four steps to get going.', ring: [6.8, 8.1, 90.8, 27.8] }],
+    [3600, { ring: [8.1, 30.1, 7.5, 3.9], cur: [11.5, 32], cap: 'Click Add a store to start.' }],
+    [5200, { click: true }],
+  ], dur: 7000 },
+  { scene: 'addstore', title: 'Add a store', summary: 'In Browse, press + Add. Give it a name and the store address (for the practice rig store http://localhost:8085/WitsmlStore.svc, any user name and password), then Save & connect. Add the town store at port 8086 the same way.', beats: [
+    [0, { ring: [5.7, 0.5, 25, 64.5], cur: [20, 30], cap: 'Fill in a name and the store address. For the practice rig store: http://localhost:8085/WitsmlStore.svc, any user name and password.' }],
+    [4600, { cur: [11, 61], cap: 'Save & connect. Then add the town store the same way, at port 8086.' }],
+    [5600, { click: true }],
+  ], dur: 8000 },
+  { scene: 'layout', title: 'How the screen is laid out', summary: 'Six parts: (1) the rail on the left switches sections: Monitor, Browse, Sync, WITS0, Query, Audit, Settings, Help; (2) Stores; (3) the tree of wells, wellbores, logs, surveys and mud logs; (4) the selected object, here a log as tracks; (5) the status bar: service, store, jobs, alarms, last update; (6) search and commands with Ctrl K.', beats: [
+    [0, { cap: 'This is OpenWITSML. Six parts, from left to right.' }],
+    [1200, { ring: [0, 0, 5.7, 96.5], callout: [1, 6.5, 30, 'Rail: switch sections'], cap: 'The rail on the left switches sections: Monitor, Browse, Sync, WITS0, Query and Audit, with Settings and Help at the bottom. Ctrl 1 to 6 work too.' }],
+    [5200, { ring: [5.7, 0, 25, 23], callout: [2, 31.5, 12, 'Your stores'], cap: 'Your stores. Pick one to open it.' }],
+    [8000, { ring: [5.7, 23.4, 25, 42], callout: [3, 31.5, 45, 'Wells, logs, surveys'], cap: 'Its wells, wellbores, logs, surveys and mud logs. Type in the filter to narrow the list.' }],
+    [11200, { ring: [30.8, 6.5, 69, 90], callout: [4, 62, 30, 'The selected object'], cap: 'The selected object. A log opens straight away with its newest rows, as tracks or a table. Follow live keeps it moving.' }],
+    [15200, { ring: [0, 96.4, 100, 3.6], callout: [5, 40, 90, 'Status bar'], cap: 'The status bar, always visible: the service, the open store, jobs running, alarms, and when it last updated.' }],
+    [19000, { ring: [90.8, 1.1, 9, 3.9], callout: [6, 89.5, 11, 'Search: Ctrl K', 'left'], cap: 'Search and commands: press Ctrl K anywhere to jump to a store, a job or a setting.' }],
+  ], dur: 23000 },
+  { scene: 'live', title: 'Watch the rig live', summary: 'Add the simulator as a store with only an ETP URL (ws://127.0.0.1:7412/). Open Noor-SIM-1 down to its log and press Follow live: a new row arrives every second.', beats: [
+    [0, { ring: [5.7, 15.8, 25, 6.4], cur: [18, 19], cap: 'Add the rig simulator as a store too, with only its ETP address: ws://127.0.0.1:7412/.' }],
+    [3800, { ring: [5.7, 23.4, 25, 73], cur: [16, 42], cap: 'Open Noor-SIM-1 down to its log.' }],
+    [6600, { ring: [83.5, 7.8, 8.3, 3.8], cur: [87.5, 10], cap: 'Press Follow live.' }],
+    [7600, { click: true }],
+    [8600, { ring: [31.6, 36.5, 66.2, 33.8], cur: [60, 60], cap: 'A new row arrives every second, pushed by the rig. No refreshing.' }],
+  ], dur: 12500 },
+  { scene: 'sync', title: 'Copy rig data to town', summary: 'In Sync, press + New job with the rig wellbore selected. Choose the town store as the target, rename curves and change units if you want, preview, then start. The job keeps checkpoints and catches up after an outage.', beats: [
+    [0, { ring: [91.6, 8.1, 6.3, 3.8], cur: [94.5, 10], cap: 'In Sync, select the rig wellbore in the tree and press + New job.' }],
+    [2400, { click: true }],
+    [3400, { ring: [31.6, 11.9, 66.2, 9.4], cur: [70, 17], cap: 'Choose the town store as the target. Rename curves or change units if town wants different names, check the preview, and start.' }],
+    [8000, { cap: 'The job keeps checkpoints, so after a dropped link it carries on where town left off and fills any gap.' }],
+  ], dur: 11500 },
+  { scene: 'monitor', title: 'Watch it on Monitor', summary: 'Monitor shows open alarms, jobs and feeds, and for every job how far town is behind the rig. Alert settings send a webhook or an email when a job fails or town falls behind.', beats: [
+    [0, { ring: [6.8, 8.1, 65, 12.7], cap: 'Monitor answers the first question of the day: is the data reaching town? Alarms, jobs and feeds at a glance.' }],
+    [4200, { ring: [6.8, 26.1, 29.7, 29.3], cap: 'Every job shows how far town is behind the rig, as a bar against its limit.' }],
+    [8000, { ring: [88.9, 11, 8.8, 3.6], cur: [93, 12.8], cap: 'Alert settings send a Teams, Slack or Google Chat message, or an email, when a job fails or town falls behind.' }],
+  ], dur: 12000 },
+  { scene: 'palette', title: 'Find anything', summary: 'Press Ctrl K anywhere to open the command palette: type to jump to a section, a store, a job, or change a setting.', beats: [
+    [0, { ring: [25, 12, 50, 27.8], cap: 'Lost? Press Ctrl K anywhere. Type a few letters to jump to a store, a job or a section, or to switch to dark mode.' }],
+  ], dur: 6500 },
+  { scene: 'end', title: 'Next', summary: 'Download the all-in-one setup and follow the Getting Started guide. If OpenWITSML is useful, please star the repository.', beats: [
+    [0, { cap: 'Thanks for watching. If OpenWITSML is useful to you, a star on GitHub helps others find it.' }],
+  ], dur: 9000 },
+];
+
+const $ = (s, r = document) => r.querySelector(s);
+const stage = $('#stage'), ring = $('#ring'), cursor = $('#cursor'), calloutsEl = $('#callouts'), dim = $('#dim');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let idx = 0, t0 = 0, elapsed = 0, playing = !reduced, applied = 0, raf = 0;
+
+// chapter tabs and transcript
+const chaptersEl = $('#chapters'), transcriptEl = $('#transcript');
+CH.forEach((c, i) => {
+  const b = document.createElement('button');
+  b.role = 'tab';
+  b.innerHTML = `${i + 1}. ${c.title}<span class="bar"><i></i></span>`;
+  b.onclick = () => go(i, true);
+  chaptersEl.appendChild(b);
+  const li = document.createElement('li');
+  li.innerHTML = `<h3>${c.title}</h3><p>${c.summary.replace(/</g, '&lt;')}</p><button>Play this step</button>`;
+  li.querySelector('button').onclick = () => { go(i, true); stage.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' }); };
+  transcriptEl.appendChild(li);
+});
+
+function sceneEl() { return stage.querySelector(`.scene[data-scene="${CH[idx].scene}"]`); }
+
+function reset() {
+  stage.querySelectorAll('.scene').forEach((s) => s.classList.toggle('on', s.dataset.scene === CH[idx].scene));
+  stage.querySelectorAll('[data-k]').forEach((e) => e.classList.remove('on', 'go'));
+  ring.classList.remove('on'); dim.classList.remove('on');
+  calloutsEl.innerHTML = '';
+  cursor.classList.remove('on');
+  $('#capTitle').textContent = `${idx + 1}. ${CH[idx].title}`;
+  $('#capText').textContent = '';
+  $('#where').textContent = `Chapter ${idx + 1} of ${CH.length}`;
+  [...chaptersEl.children].forEach((b, i) => { b.classList.toggle('on', i === idx); b.classList.toggle('done', i < idx); b.setAttribute('aria-selected', i === idx); b.querySelector('i').style.width = i < idx ? '100%' : '0'; });
+  applied = 0; elapsed = 0;
+}
+
+function box(el, [x, y, w, h]) { Object.assign(el.style, { left: x + '%', top: y + '%', width: w + '%', height: h + '%' }); }
+
+function apply(b) {
+  const sc = sceneEl();
+  if (b.cap !== undefined) $('#capText').textContent = b.cap;
+  if (b.show) sc.querySelector(`[data-k="${b.show}"]`)?.classList.add('on'), sc.querySelectorAll(`[data-k="${b.show}"]`).forEach((e) => e.classList.add('on'));
+  if (b.hide) sc.querySelectorAll(`[data-k="${b.hide}"]`).forEach((e) => e.classList.remove('on'));
+  if (b.go) sc.querySelector(`[data-k="${b.go}"]`)?.classList.add('go');
+  if (b.btn) { const e = sc.querySelector('[data-k="btn"]'); if (e) e.textContent = b.btn; }
+  if (b.ring === null) ring.classList.remove('on');
+  else if (b.ring) { box(ring, b.ring); ring.classList.add('on'); }
+  if (b.clear) calloutsEl.innerHTML = '';
+  if (b.callout) {
+    const [n, x, y, text, side] = b.callout;
+    const c = document.createElement('div');
+    c.className = 'callout' + (side === 'left' ? ' left' : '');
+    c.style.top = y + '%';
+    if (side === 'left') c.style.right = (100 - x) + '%'; else c.style.left = x + '%';
+    c.innerHTML = `<b>${n}</b><span>${text}</span>`;
+    calloutsEl.appendChild(c);
+    requestAnimationFrame(() => c.classList.add('on'));
+  }
+  if (b.cur) { cursor.classList.add('on'); cursor.style.left = b.cur[0] + '%'; cursor.style.top = b.cur[1] + '%'; }
+  if (b.click && !reduced) {
+    const r = document.createElement('div');
+    r.className = 'ripple';
+    r.style.left = cursor.style.left; r.style.top = cursor.style.top;
+    stage.appendChild(r);
+    setTimeout(() => r.remove(), 800);
+  }
+}
+
+function frame(now) {
+  if (playing) elapsed = now - t0;
+  const ch = CH[idx];
+  while (applied < ch.beats.length && ch.beats[applied][0] <= elapsed) apply(ch.beats[applied++][1]);
+  chaptersEl.children[idx].querySelector('i').style.width = Math.min(100, (elapsed / ch.dur) * 100) + '%';
+  if (playing && elapsed >= ch.dur) {
+    if (idx < CH.length - 1) { go(idx + 1); return; }
+    setPlaying(false);
+  }
+  raf = requestAnimationFrame(frame);
+}
+
+function go(i, user) {
+  cancelAnimationFrame(raf);
+  idx = Math.max(0, Math.min(CH.length - 1, i));
+  reset();
+  if (reduced || (user && !playing)) {
+    // Without motion, or paused: show the chapter's final state at once.
+    CH[idx].beats.forEach(([, b]) => apply({ ...b, click: false }));
+    applied = CH[idx].beats.length;
+    elapsed = CH[idx].dur;
+  }
+  t0 = performance.now() - elapsed;
+  raf = requestAnimationFrame(frame);
+}
+
+function setPlaying(p) {
+  playing = p;
+  const btn = $('#play');
+  btn.textContent = p ? 'Pause' : 'Play';
+  btn.setAttribute('aria-label', p ? 'Pause' : 'Play');
+  if (p) {
+    if (elapsed >= CH[idx].dur) { if (idx === CH.length - 1) { go(0); } else go(idx + 1); return; }
+    t0 = performance.now() - elapsed;
+  }
+}
+
+$('#play').onclick = () => setPlaying(!playing);
+$('#next').onclick = () => go(idx + 1, true);
+$('#prev').onclick = () => go(idx - 1, true);
+$('#replay').onclick = () => { const p = playing; playing = true; go(idx); if (!p) setPlaying(true); };
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest('input, textarea')) return;
+  if (e.key === ' ') { e.preventDefault(); setPlaying(!playing); }
+  else if (e.key === 'ArrowRight') go(idx + 1, true);
+  else if (e.key === 'ArrowLeft') go(idx - 1, true);
+});
+// Do not play while the tab is hidden.
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) setPlaying(false); });
+
+go(Math.max(0, Number(new URLSearchParams(location.search).get('ch') || 1) - 1));
+setPlaying(playing);
+</script>
+</body>
+</html>

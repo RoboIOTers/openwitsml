@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<trajectorys xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <trajectory uidWell="Noor-01" uidWellbore="Noor-01-WB1" uid="TRAJ-1">
+    <nameWell>Noor-01</nameWell>
+    <nameWellbore>Noor-01 WB1</nameWellbore>
+    <name>Definitive Survey</name>
+    <dTimTrajStart>2026-10-20T06:00:00.000Z</dTimTrajStart>
+    <dTimTrajEnd>2026-10-24T06:00:00.000Z</dTimTrajEnd>
+    <mdMn uom="m">0</mdMn>
+    <mdMx uom="m">1250</mdMx>
+    <serviceCompany>Example Directional</serviceCompany>
+    <magDeclUsed uom="dega">-0.9</magDeclUsed>
+    <aziVertSect uom="dega">135</aziVertSect>
+    <dispNsVertSectOrig uom="m">0</dispNsVertSectOrig>
+    <dispEwVertSectOrig uom="m">0</dispEwVertSectOrig>
+    <aziRef>true north</aziRef>
+    <trajectoryStation uid="S0">
+      <dTimStn>2026-10-20T06:00:00.000Z</dTimStn>
+      <typeTrajStation>tie in point</typeTrajStation>
+      <md uom="m">0</md>
+      <tvd uom="m">0</tvd>
+      <incl uom="dega">0</incl>
+      <azi uom="dega">0</azi>
+      <dispNs uom="m">0</dispNs>
+      <dispEw uom="m">0</dispEw>
+      <vertSect uom="m">0</vertSect>
+      <dls uom="dega/30m">0</dls>
+    </trajectoryStation>
+    <trajectoryStation uid="S1">
+      <dTimStn>2026-10-21T10:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">500</md>
+      <tvd uom="m">499.8</tvd>
+      <incl uom="dega">1.2</incl>
+      <azi uom="dega">140</azi>
+      <dispNs uom="m">-4.0</dispNs>
+      <dispEw uom="m">3.4</dispEw>
+      <vertSect uom="m">5.2</vertSect>
+      <dls uom="dega/30m">0.07</dls>
+    </trajectoryStation>
+    <trajectoryStation uid="S2">
+      <dTimStn>2026-10-23T02:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1000</md>
+      <tvd uom="m">999.1</tvd>
+      <incl uom="dega">2.5</incl>
+      <azi uom="dega">132</azi>
+      <dispNs uom="m">-15.1</dispNs>
+      <dispEw uom="m">12.9</dispEw>
+      <vertSect uom="m">19.8</vertSect>
+      <dls uom="dega/30m">0.08</dls>
+    </trajectoryStation>
+    <trajectoryStation uid="S3">
+      <dTimStn>2026-10-24T06:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1250</md>
+      <tvd uom="m">1248.6</tvd>
+      <incl uom="dega">3.1</incl>
+      <azi uom="dega">128</azi>
+      <dispNs uom="m">-23.6</dispNs>
+      <dispEw uom="m">22.0</dispEw>
+      <vertSect uom="m">32.2</vertSect>
+      <dls uom="dega/30m">0.07</dls>
+    </trajectoryStation>
+    <commonData>
+      <itemState>actual</itemState>
+    </commonData>
+  </trajectory>
+</trajectorys>

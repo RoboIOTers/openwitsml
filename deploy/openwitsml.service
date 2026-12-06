@@ -1,0 +1,34 @@
+# systemd unit for the OpenWITSML daemon. See docs/LINUX.md.
+#   sudo cp deploy/openwitsml.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now openwitsml
+[Unit]
+Description=OpenWITSML daemon (WITSML rig client: sync, WITS0, API and screen)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openwitsml
+Group=openwitsml
+# dialout for serial WITS0 feeds
+SupplementaryGroups=dialout
+WorkingDirectory=/opt/openwitsml
+Environment=NODE_ENV=production
+# A leak fails fast and systemd restarts the daemon, instead of the host swapping.
+Environment=NODE_OPTIONS=--max-old-space-size=768
+Environment=OPENWITSML_DATA_DIR=/var/lib/openwitsml
+Environment=OPENWITSML_HOST=127.0.0.1
+Environment=OPENWITSML_PORT=7391
+# Environment=OPENWITSML_PROXY=http://proxy.rig:3128
+# Environment=OPENWITSML_CA_FILE=/etc/openwitsml/company-ca.pem
+ExecStart=/usr/bin/node apps/daemon/dist/index.js
+Restart=always
+RestartSec=5
+TimeoutStopSec=25
+NoNewPrivileges=true
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

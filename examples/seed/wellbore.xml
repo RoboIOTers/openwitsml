@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wellbores xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <wellbore uidWell="Noor-01" uid="Noor-01-WB1">
+    <nameWell>Noor-01</nameWell>
+    <name>Noor-01 WB1</name>
+    <number>1</number>
+    <statusWellbore>active</statusWellbore>
+    <purposeWellbore>development</purposeWellbore>
+    <typeWellbore>initial</typeWellbore>
+    <shape>vertical</shape>
+    <md uom="m">1250</md>
+    <tvd uom="m">1248.6</tvd>
+    <commonData>
+      <itemState>actual</itemState>
+    </commonData>
+  </wellbore>
+</wellbores>

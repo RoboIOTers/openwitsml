@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenWITSML Rig Simulator</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="lab.css">
+<script>
+// The theme chosen last time (Auto, Light or Dark), applied before the first paint. ?theme=light|dark forces one.
+try { const t = new URLSearchParams(location.search).get('theme') || localStorage.getItem('openwitsml.theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+</script>
+</head>
+<body>
+<header class="appbar">
+  <div class="brand">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="32" y="32" width="960" height="960" rx="200" fill="#5b3a12"/><path d="M512 150 L352 760 M512 150 L672 760 M400 580 L624 580 M430 460 L594 460 M458 350 L566 350 M400 580 L594 460 M430 460 L566 350" stroke="#f2f5f8" stroke-width="48" stroke-linecap="round" stroke-linejoin="round" fill="none"/><rect x="300" y="760" width="424" height="52" rx="14" fill="#f2f5f8"/><path d="M700 200 L880 300 L700 400 Z" fill="#f5a524" stroke="#f5a524" stroke-width="30" stroke-linejoin="round"/></svg>
+    <div class="names"><span class="product">OpenWITSML</span><h1>Rig Simulator</h1></div>
+  </div>
+  <span class="pill" id="overall" role="status">Stopped</span>
+  <div id="theme-switch"></div>
+</header>
+
+<main class="page">
+  <p class="intro">A pretend drilling rig on this PC. It drills 28.5 m stands, makes connections and sends 19 curves, so OpenWITSML has live data to show, copy and alarm on. The data is invented.</p>
+
+  <section class="card" id="layout"></section>
+
+  <div class="cols">
+    <div class="col">
+      <section class="card">
+        <h2>ETP 1.2 rig <span class="pill" id="etp-pill">Stopped</span></h2>
+        <div class="notice bad" id="etp-error" role="alert" hidden></div>
+
+        <fieldset class="group">
+          <legend>Rig</legend>
+          <div class="fields">
+            <label class="field">Data comes from<select id="e-source"><option value="model">the rig model (invented drilling)</option><option value="replay">a replay of a log in a store</option></select></label>
+            <label class="field">ETP port<input type="number" id="e-port" min="1024" max="65535"></label>
+          </div>
+          <div class="fields">
+            <label class="field">Well uid<input type="text" id="e-well" maxlength="64"></label>
+            <label class="field">Wellbore uid<input type="text" id="e-wellbore" maxlength="64"></label>
+            <label class="field">Log uid<input type="text" id="e-log" maxlength="64"></label>
+          </div>
+          <details class="adv">
+            <summary>Timing, start depth and seed</summary>
+            <div class="fields">
+              <label class="field">Seconds per row<input type="number" id="e-interval" min="0.1" max="60" step="0.1"></label>
+              <label class="field">History at start (minutes)<input type="number" id="e-historyMinutes" min="1" max="720"></label>
+            </div>
+            <div class="fields" id="model-fields" style="margin-top: var(--sp-3)">
+              <label class="field">Start depth (m)<input type="number" id="e-startDepth" min="0" max="12000" step="1"></label>
+              <label class="field">Seed (same seed, same well)<input type="number" id="e-seed" min="1" max="999999"></label>
+            </div>
+          </details>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Names and curves</legend>
+          <details id="curves-box" class="adv">
+            <summary>Edit the names and curves <span id="curves-summary"></span></summary>
+            <div class="body">
+              <div class="fields">
+                <label class="field">Well name (blank = the uid)<input type="text" id="e-wellName" maxlength="64"></label>
+                <label class="field">Wellbore name (blank = the uid)<input type="text" id="e-wellboreName" maxlength="64"></label>
+                <label class="field">Log name (blank = the uid)<input type="text" id="e-logName" maxlength="64"></label>
+              </div>
+              <div id="curves-edit" class="body">
+                <div class="tablewrap">
+                  <table class="curves">
+                    <thead><tr><th>Send</th><th>What it is</th><th>Curve name</th><th>Unit</th><th>Value</th><th>Swing (+/-)</th><th></th></tr></thead>
+                    <tbody id="curve-rows"></tbody>
+                  </table>
+                </div>
+                <div class="row">
+                  <button type="button" id="curve-add">Add a curve</button>
+                  <button type="button" id="curve-reset">Curves back to normal</button>
+                </div>
+                <p class="muted small">A rig curve can be switched off, renamed and sent in another unit; its numbers are converted. A curve you add holds its value and wanders by up to the swing. Changes apply the next time the rig is started. If the rows are also written into a store, a changed curve list needs a new log uid.</p>
+              </div>
+            </div>
+          </details>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend>Write into a store</legend>
+          <label class="check" id="mirror-row"><input type="checkbox" id="e-mirror"><span>Also write the rows into a WITSML store, so the well shows in the store's tree and a sync job has something to copy</span></label>
+          <p class="muted small" id="replay-note" hidden>The log named above is read from this store: half is offered as history, the other half is pushed live, re-stamped to now.</p>
+          <div class="fields" id="store-fields">
+            <label class="field" style="grid-column: 1 / -1">WITSML address<input type="text" id="e-storeUrl" placeholder="http://localhost:8085/WitsmlStore.svc"></label>
+            <label class="field">User (blank for a practice store)<input type="text" id="e-storeUser" autocomplete="off"></label>
+            <label class="field">Password<input type="password" id="e-storePass" autocomplete="off"></label>
+          </div>
+          <div class="row" id="store-test-row"><button type="button" id="store-test">Test the store address</button><span class="muted small" id="store-test-result" role="status"></span></div>
+        </fieldset>
+
+        <details class="adv">
+          <summary>More settings</summary>
+          <div class="fields">
+            <label class="field">Object addresses<select id="e-uris"><option value="both">WITSML 1.4 and 2.1 (default)</option><option value="witsml14">WITSML 1.4 style only</option><option value="witsml21">WITSML 2.1 style only</option></select></label>
+            <label class="field">ETP user (blank = no sign-in)<input type="text" id="e-user" autocomplete="off"></label>
+            <label class="field">ETP password<input type="password" id="e-pass" autocomplete="off"></label>
+          </div>
+          <label class="check" style="margin-top: var(--sp-2)"><input type="checkbox" id="e-lan"><span>Let other PCs on the network connect (otherwise only this PC can). Windows Firewall may ask.</span></label>
+        </details>
+
+        <div class="row">
+          <button type="button" class="primary" id="etp-start">Start the rig</button>
+          <button type="button" id="etp-stop" hidden>Stop the rig</button>
+          <button type="button" id="reset">Reset to defaults</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>WITS0 feed <span class="pill" id="wits-pill">Stopped</span></h2>
+        <p class="muted">The older plain-text feed many rig systems send: record 1, once a second. Independent of the ETP rig above.</p>
+        <div class="notice bad" id="wits-error" role="alert" hidden></div>
+        <div class="fields">
+          <label class="field">How the receiver gets it<select id="w-mode"><option value="server">It connects to this PC (TCP)</option><option value="client">This PC connects to it (TCP)</option><option value="udp">UDP datagrams to it</option></select></label>
+          <label class="field" id="w-port-field">Listen on port<input type="number" id="w-port" min="1024" max="65535"></label>
+          <label class="field" id="w-target-field">Receiver address<input type="text" id="w-target" placeholder="127.0.0.1:7401"></label>
+        </div>
+        <details class="adv">
+          <summary>Timing and start depth</summary>
+          <div class="fields">
+            <label class="field">Milliseconds per record<input type="number" id="w-interval" min="100" max="60000" step="100"></label>
+            <label class="field">Start depth (m)<input type="number" id="w-startDepth" min="0" max="12000"></label>
+          </div>
+        </details>
+        <div class="row">
+          <button type="button" class="primary" id="wits-start">Start the feed</button>
+          <button type="button" id="wits-stop" hidden>Stop the feed</button>
+        </div>
+        <dl class="facts" id="wits-facts"></dl>
+      </section>
+    </div>
+
+    <div class="col">
+      <section class="card">
+        <h2>On the rig now</h2>
+        <p id="rig-state" class="muted">The rig is stopped. Press Start the rig.</p>
+        <div class="tiles" id="tiles" aria-live="off"></div>
+        <dl class="facts" id="etp-facts"></dl>
+        <details id="all-values" hidden>
+          <summary>All curves</summary>
+          <div class="tablewrap" style="margin-top: var(--sp-2)"><table><thead><tr><th>Curve</th><th style="text-align: right">Value</th><th>Unit</th></tr></thead><tbody id="values"></tbody></table></div>
+        </details>
+      </section>
+
+      <section class="card" id="howto" hidden>
+        <h2>Connect OpenWITSML to this rig</h2>
+        <div id="howto-body" class="body"></div>
+      </section>
+
+      <section class="card">
+        <h2>Messages</h2>
+        <pre class="log" id="log">Nothing yet.</pre>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script src="lab.js"></script>
+<script src="layout.js"></script>
+<script>
+const E = ['source', 'port', 'interval', 'historyMinutes', 'well', 'wellbore', 'log', 'startDepth', 'seed', 'wellName', 'wellboreName', 'logName', 'mirror', 'storeUrl', 'storeUser', 'storePass', 'uris', 'user', 'pass', 'lan'];
+const W = ['mode', 'port', 'target', 'interval', 'startDepth'];
+const KEY = ['DMEA', 'DBTM', 'ROP', 'WOB', 'RPM', 'HKLD', 'SPPA', 'TFLO', 'GASA'];
+let state = null;
+let filled = false;
+/** The curve list being edited: rig curves { signal, mnemonic, unit, on } and added ones { signal: null, mnemonic, unit, value, swing, on }. */
+let curves = [];
+
+function renderCurves() {
+  const model = new Map(state.model.curves.map((c) => [c.signal, c]));
+  const text = (c, key, attrs = {}) => {
+    const i = el('input', { type: attrs.type ?? 'text', value: String(c[key] ?? ''), 'aria-label': attrs.label, ...attrs });
+    i.addEventListener('input', () => {
+      c[key] = i.type === 'number' ? Number(i.value) : i.value;
+      summarise();
+    });
+    return i;
+  };
+  $('curve-rows').replaceChildren(
+    ...curves.map((c, n) => {
+      const on = el('input', { type: 'checkbox', checked: c.on, 'aria-label': `Send ${c.mnemonic}` });
+      on.addEventListener('change', () => {
+        c.on = on.checked;
+        summarise();
+      });
+      const m = c.signal ? model.get(c.signal) : null;
+      let unit;
+      if (m) {
+        unit = el('select', { 'aria-label': 'Unit' }, m.units.map((u) => el('option', { value: u, selected: u === c.unit }, u)));
+        unit.addEventListener('change', () => (c.unit = unit.value));
+      } else unit = text(c, 'unit', { label: 'Unit', maxlength: 24 });
+      const remove = el('button', { type: 'button', class: 'tiny' }, 'Remove');
+      remove.addEventListener('click', () => {
+        curves.splice(n, 1);
+        renderCurves();
+      });
+      return el(
+        'tr',
+        {},
+        el('td', {}, on),
+        el('td', { class: m ? '' : 'muted' }, m ? m.description : 'added by you'),
+        el('td', {}, text(c, 'mnemonic', { label: 'Curve name', maxlength: 32 })),
+        el('td', {}, unit),
+        el('td', {}, m ? '' : text(c, 'value', { type: 'number', step: 'any', label: 'Value' })),
+        el('td', {}, m ? '' : text(c, 'swing', { type: 'number', step: 'any', min: 0, label: 'Swing' })),
+        el('td', {}, m ? '' : remove),
+      );
+    }),
+  );
+  summarise();
+  lockCurves(Boolean(state?.etp.running));
+}
+function summarise() {
+  const on = curves.filter((c) => c.on).length;
+  const same = JSON.stringify(curves) === JSON.stringify(state.model.all);
+  $('curves-summary').textContent = same ? `(all ${on} rig curves)` : `(${on} curves, edited)`;
+}
+function lockCurves(running) {
+  for (const i of $('curves-edit').querySelectorAll('input, select, button')) i.disabled = running;
+}
+function setCurves(list) {
+  curves = structuredClone(list ?? state.model.all);
+  // A saved list may leave rig curves out; show them switched off so they can be switched back on.
+  for (const c of state.model.all) if (!curves.some((x) => x.signal === c.signal)) curves.push({ ...c, on: false });
+  renderCurves();
+}
+/** What is sent with Start: null when nothing was edited, so the simulator uses its own list. */
+const editedCurves = () => (JSON.stringify(curves) === JSON.stringify(state.model.all) ? null : curves);
+
+function read(prefix, keys) {
+  const out = {};
+  for (const k of keys) {
+    const i = $(`${prefix}-${k}`);
+    out[k] = i.type === 'checkbox' ? i.checked : i.type === 'number' ? Number(i.value) : i.value;
+  }
+  return out;
+}
+function fill(prefix, keys, values) {
+  for (const k of keys) {
+    const i = $(`${prefix}-${k}`);
+    if (i.type === 'checkbox') i.checked = Boolean(values[k]);
+    else i.value = values[k] ?? '';
+  }
+}
+
+/** Shows only the fields that apply to the chosen source and WITS0 mode. */
+function shape() {
+  const replay = $('e-source').value === 'replay';
+  $('model-fields').hidden = replay;
+  $('curves-edit').hidden = replay;
+  $('mirror-row').hidden = replay;
+  $('replay-note').hidden = !replay;
+  const needStore = replay || $('e-mirror').checked;
+  $('store-fields').hidden = !needStore;
+  $('store-test-row').hidden = !needStore;
+  const mode = $('w-mode').value;
+  $('w-port-field').hidden = mode !== 'server';
+  $('w-target-field').hidden = mode === 'server';
+}
+
+function lock(prefix, keys, on) {
+  for (const k of keys) $(`${prefix}-${k}`).disabled = on;
+}
+
+const fmt = (v) => (typeof v === 'number' ? (Math.abs(v) >= 10000 ? v.toFixed(0) : Math.abs(v) >= 1000 ? v.toFixed(1) : v.toFixed(2)) : String(v ?? ''));
+const ago = (iso) => {
+  const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
+  return s < 60 ? `${s} s` : s < 3600 ? `${Math.floor(s / 60)} min` : `${Math.floor(s / 3600)} h ${Math.floor((s % 3600) / 60)} min`;
+};
+
+function renderEtp(e) {
+  const pill = $('etp-pill');
+  pill.className = `pill ${e.running ? (e.status ? 'ok' : 'busy') : e.error ? 'bad' : ''}`;
+  pill.textContent = e.running ? (e.status ? 'Running' : 'Starting…') : e.error ? 'Stopped with an error' : 'Stopped';
+  const err = $('etp-error');
+  err.hidden = !e.error;
+  err.textContent = e.error ?? '';
+  $('etp-start').hidden = e.running;
+  $('etp-stop').hidden = !e.running;
+  $('reset').disabled = e.running;
+  lock('e', E, e.running);
+  lockCurves(e.running);
+  $('store-test').disabled = e.running;
+
+  const st = e.running ? e.status : null;
+  $('rig-state').textContent = !e.running ? 'The rig is stopped. Press Start the rig.' : !st ? 'Starting… (reading or preparing the store can take a little while)' : `${st.state[0].toUpperCase()}${st.state.slice(1)}.`;
+  const tiles = $('tiles');
+  const body = $('values');
+  $('all-values').hidden = !st;
+  const facts = $('etp-facts');
+  facts.replaceChildren();
+  if (!st) {
+    tiles.replaceChildren();
+    body.replaceChildren();
+  } else {
+    const unit = (n) => st.units[st.names.indexOf(n)] ?? '';
+    const shown = KEY.filter((k) => k in st.values);
+    const pick = shown.length ? shown : st.names.slice(1, 10);
+    tiles.replaceChildren(...pick.map((k) => el('div', { class: 'tile', title: `${k} ${unit(k)}` }, el('span', { class: 'k' }, k), el('b', {}, fmt(st.values[k])), el('span', { class: 'u' }, unit(k)))));
+    body.replaceChildren(...st.names.slice(1).map((n) => el('tr', {}, el('td', {}, n), el('td', { class: 'num' }, fmt(st.values[n])), el('td', {}, unit(n)))));
+    const fact = (k, v) => facts.append(el('dt', {}, k), el('dd', {}, v));
+    if (e.describe?.url) fact('ETP address', copyable('etp', e.describe.url));
+    fact('Running for', ago(e.startedAt));
+    fact('Programs connected', String(st.sessions));
+    fact('Rows produced', String(st.rows));
+    fact('Values pushed', String(st.pushed));
+    if (st.mirrored !== null) fact('Rows in the store', String(st.mirrored));
+  }
+
+  const how = $('howto');
+  how.hidden = !e.running || !e.describe;
+  if (!how.hidden && how.dataset.for !== e.startedAt) {
+    how.dataset.for = e.startedAt;
+    const d = e.describe;
+    const steps = [];
+    if (d.mirror) {
+      steps.push(el('p', {}, el('b', {}, 'With the store: '), 'in OpenWITSML open Browse, press + Add, and fill in both addresses. The well appears in the WITSML tree; open ', el('code', {}, `${d.well} → ${d.wellbore} → ${d.log}`), ', press Fetch and tick Follow live.'));
+      steps.push(el('dl', { class: 'facts' }, el('dt', {}, 'Store URL'), el('dd', {}, address(d.mirror)), el('dt', {}, 'ETP URL'), el('dd', {}, address(d.url))));
+    } else {
+      steps.push(el('p', {}, 'In OpenWITSML open Browse, press + Add, leave ', el('b', {}, 'Store URL'), ' empty and paste this into ', el('b', {}, 'ETP URL'), '. Press Save & connect: an ETP objects tree appears. Open the well down to its log or channel set and press Follow live (ETP push).'));
+      steps.push(el('dl', { class: 'facts' }, el('dt', {}, 'ETP URL'), el('dd', {}, address(d.url))));
+    }
+    if (d.lan) steps.push(el('p', { class: 'muted small' }, 'From another PC, replace <this PC> with this computer\'s name or IP address.'));
+    if (d.uris !== 'witsml21') steps.push(el('p', { class: 'muted small' }, 'Log address for other ETP 1.2 clients: ', el('code', {}, `eml:///witsml14.well(${d.well})/witsml14.wellbore(${d.wellbore})/witsml14.log(${d.log})`)));
+    $('howto-body').replaceChildren(...steps);
+  }
+}
+
+function renderWits(w) {
+  const pill = $('wits-pill');
+  pill.className = `pill ${w.running ? 'ok' : w.error ? 'bad' : ''}`;
+  pill.textContent = w.running ? 'Running' : w.error ? 'Stopped with an error' : 'Stopped';
+  const err = $('wits-error');
+  err.hidden = !w.error;
+  err.textContent = w.error ?? '';
+  $('wits-start').hidden = w.running;
+  $('wits-stop').hidden = !w.running;
+  lock('w', W, w.running);
+  const facts = $('wits-facts');
+  facts.replaceChildren();
+  if (!w.running || !w.describe) return;
+  const fact = (k, v) => facts.append(el('dt', {}, k), el('dd', {}, v));
+  const d = w.describe;
+  if (d.mode === 'server') {
+    fact('Receiver connects to', copyable('wits', `127.0.0.1:${d.port}`));
+    fact('In OpenWITSML', 'WITS0 tab, new feed, TCP client, that host and port');
+  } else fact('Sending to', el('span', { class: 'addr' }, copyable('wits', d.target), el('span', { class: 'muted small' }, d.mode === 'udp' ? 'UDP' : 'TCP')));
+  if (w.status) {
+    fact('Records sent', String(w.status.records));
+    fact('Depth', `${w.status.depth} m`);
+    if (d.mode !== 'udp') fact('Receivers connected', String(w.status.receivers));
+  }
+}
+
+async function poll() {
+  try {
+    state = await api('GET', '/api/state');
+    if (!filled) {
+      fill('e', E, state.settings.etp);
+      fill('w', W, state.settings.wits);
+      setCurves(state.settings.etp.curves);
+      filled = true;
+      shape();
+    }
+    renderEtp(state.etp);
+    renderWits(state.wits);
+    const any = state.etp.running || state.wits.running;
+    const o = $('overall');
+    o.className = `pill ${any ? 'ok' : ''}`;
+    o.textContent = state.etp.running && state.wits.running ? 'Rig and WITS0 feed running' : state.etp.running ? 'Rig running' : state.wits.running ? 'WITS0 feed running' : 'Stopped';
+    const lines = [...state.etp.log.map((l) => `[rig] ${l}`), ...state.wits.log.map((l) => `[wits0] ${l}`)];
+    const log = $('log');
+    const text = lines.length ? lines.join('\n') : 'Nothing yet.';
+    if (log.textContent !== text) {
+      const atEnd = log.scrollTop + log.clientHeight >= log.scrollHeight - 20;
+      log.textContent = text;
+      if (atEnd) log.scrollTop = log.scrollHeight;
+    }
+  } catch (e) {
+    const o = $('overall');
+    o.className = 'pill bad';
+    o.textContent = `Not answering: ${e.message}`;
+  }
+  setTimeout(poll, 1000);
+}
+
+const on = (id, fn) => $(id).addEventListener('click', (e) => act(e.currentTarget, fn));
+on('etp-start', () => api('POST', '/api/etp/start', { ...read('e', E), curves: editedCurves() }));
+on('etp-stop', () => api('POST', '/api/etp/stop'));
+on('wits-start', () => api('POST', '/api/wits/start', read('w', W)));
+on('wits-stop', () => api('POST', '/api/wits/stop'));
+on('reset', async () => {
+  const s = await api('POST', '/api/reset');
+  fill('e', E, s.etp);
+  fill('w', W, s.wits);
+  setCurves(null);
+  shape();
+});
+$('curve-add').addEventListener('click', () => {
+  let n = 1;
+  while (curves.some((c) => c.mnemonic.toUpperCase() === `EXTRA${n}`)) n++;
+  curves.push({ signal: null, mnemonic: `EXTRA${n}`, unit: '', value: 100, swing: 5, on: true });
+  renderCurves();
+});
+$('curve-reset').addEventListener('click', () => setCurves(null));
+on('store-test', async () => {
+  const out = $('store-test-result');
+  out.textContent = 'Asking the store…';
+  try {
+    const r = await api('POST', '/api/test-store', { url: $('e-storeUrl').value, user: $('e-storeUser').value, pass: $('e-storePass').value });
+    out.textContent = `It answers: WITSML ${r.version}.`;
+  } catch (e) {
+    out.textContent = e.message;
+  }
+});
+for (const id of ['e-source', 'e-mirror', 'w-mode']) $(id).addEventListener('change', shape);
+poll();
+</script>
+</body>
+</html>

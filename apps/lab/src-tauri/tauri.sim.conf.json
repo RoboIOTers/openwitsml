@@ -1,0 +1,27 @@
+{
+  "productName": "OpenWITSML Rig Simulator",
+  "mainBinaryName": "OpenWITSML-Rig-Simulator",
+  "identifier": "org.openwitsml.rigsimulator",
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "OpenWITSML Rig Simulator",
+        "width": 1180,
+        "height": 860,
+        "minWidth": 720,
+        "minHeight": 520
+      }
+    ]
+  },
+  "bundle": {
+    "icon": [
+      "icons-sim/32x32.png",
+      "icons-sim/128x128.png",
+      "icons-sim/128x128@2x.png",
+      "icons-sim/icon.ico"
+    ],
+    "shortDescription": "A pretend drilling rig over ETP 1.2 and WITS0",
+    "longDescription": "A drilling rig model that pushes 19 curves over ETP 1.2, can write the same rows into a WITSML store, replays stored logs, and sends a WITS0 feed: live data for trying OpenWITSML without a rig."
+  }
+}

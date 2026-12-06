@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wells xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <well uid="Noor-01">
+    <name>Noor-01</name>
+    <field>Example Field</field>
+    <country>India</country>
+    <region>Assam</region>
+    <operator>Example Operator</operator>
+    <numAPI>EX-Noor-01</numAPI>
+    <statusWell>active</statusWell>
+    <purposeWell>development</purposeWell>
+    <fluidWell>oil</fluidWell>
+    <directionWell>producer</directionWell>
+    <timeZone>+05:30</timeZone>
+    <commonData>
+      <itemState>actual</itemState>
+      <comments>Seed well for OpenWITSML testing</comments>
+    </commonData>
+  </well>
+</wells>

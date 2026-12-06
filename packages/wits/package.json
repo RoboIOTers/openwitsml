@@ -1,0 +1,27 @@
+{
+  "name": "@openwitsml/wits",
+  "version": "0.3.0",
+  "description": "WITS Level 0 (WITS0) decoding, encoding and channel tables, plus record-to-log-row mapping. Pure and browser-safe; transports live in the daemon.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,19 @@
+node_modules/
+dist/
+coverage/
+*.log
+.env
+.env.*
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+apps/shell/src-tauri/target/
+apps/shell/src-tauri/resources/
+apps/shell/src-tauri/gen/
+# sync-engine progress files written next to CLI job configs
+*.checkpoints.json
+# signed desktop releases (tools/release-desktop.mjs)
+release/
+apps/lab/src-tauri/target/
+apps/lab/src-tauri/resources/
+apps/lab/src-tauri/gen/

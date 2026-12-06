@@ -1,0 +1,152 @@
+/*
+ * OpenWITSML design tokens: one file shared by OpenWITSML and the OpenWITSML Lab window.
+ *
+ * Rules (high-performance HMI): normal is quiet. Grey and neutral text for things that are fine;
+ * saturated colour only for alarm and warning; every status also has a shape or icon and a word.
+ * Contrast: text >= 4.5:1, status and control borders >= 3:1 against --surface, light and dark.
+ * Themes: follow the system, or force with data-theme="light" | "dark" on <html>.
+ * Density: data-density="compact" (default, 24 px rows) | "comfortable" (32 px rows) on <html>.
+ */
+:root {
+  /* surfaces */
+  --bg: #eef1f4;
+  --surface: #ffffff;
+  --raised: #f6f8fa;
+  --sunken: #e6eaee;
+  --line: #d5dbe1;
+  --line-strong: #808c99;
+  /* text */
+  --text: #1a232d;
+  --text-subtle: #5b6672;
+  --text-faint: #7a8591;
+  /* accent: selection, links, primary action, "live" */
+  --accent: #0a6a94;
+  --accent-hover: #08577a;
+  --accent-subtle: #e2f0f7;
+  --on-accent: #ffffff;
+  /* status */
+  --alarm: #c0262d;
+  --warn: #9a5a00;
+  --ok: #2a7a48;
+  --stale: #636c77;
+  --alarm-subtle: color-mix(in srgb, var(--alarm) 10%, var(--surface));
+  --warn-subtle: color-mix(in srgb, var(--warn) 11%, var(--surface));
+  --ok-subtle: color-mix(in srgb, var(--ok) 9%, var(--surface));
+  --focus: #0a6a94;
+  --shadow-1: 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-2: 0 8px 28px rgba(16, 24, 40, 0.16);
+  --scrim: rgba(16, 24, 40, 0.36);
+
+  /* type */
+  --sans: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --mono: ui-monospace, 'Cascadia Mono', 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+  --fs-xs: 11px;
+  --lh-xs: 14px;
+  --fs-sm: 12px;
+  --lh-sm: 16px;
+  --fs-md: 13px;
+  --lh-md: 18px;
+  --fs-lg: 15px;
+  --lh-lg: 20px;
+  --fs-xl: 18px;
+  --lh-xl: 24px;
+
+  /* space and shape */
+  --sp-0: 2px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --row: 24px;
+  --control: 28px;
+
+  color-scheme: light dark;
+}
+:root[data-density='comfortable'] {
+  --row: 32px;
+  --control: 32px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #101418;
+    --surface: #171c22;
+    --raised: #1d232a;
+    --sunken: #12171c;
+    --line: #29313a;
+    --line-strong: #5f6b78;
+    --text: #e2e7ec;
+    --text-subtle: #9aa6b2;
+    --text-faint: #7d8995;
+    --accent: #5fb4e0;
+    --accent-hover: #86c7ea;
+    --accent-subtle: #16303f;
+    --on-accent: #0c1116;
+    --alarm: #ff7070;
+    --warn: #e8ad3c;
+    --ok: #5cc48a;
+    --stale: #8a939d;
+    --focus: #86c7ea;
+    --shadow-1: none;
+    --shadow-2: 0 10px 34px rgba(0, 0, 0, 0.55);
+    --scrim: rgba(0, 0, 0, 0.5);
+  }
+}
+:root[data-theme='dark'] {
+  --bg: #101418;
+  --surface: #171c22;
+  --raised: #1d232a;
+  --sunken: #12171c;
+  --line: #29313a;
+  --line-strong: #5f6b78;
+  --text: #e2e7ec;
+  --text-subtle: #9aa6b2;
+  --text-faint: #7d8995;
+  --accent: #5fb4e0;
+  --accent-hover: #86c7ea;
+  --accent-subtle: #16303f;
+  --on-accent: #0c1116;
+  --alarm: #ff7070;
+  --warn: #e8ad3c;
+  --ok: #5cc48a;
+  --stale: #8a939d;
+  --focus: #86c7ea;
+  --shadow-1: none;
+  --shadow-2: 0 10px 34px rgba(0, 0, 0, 0.55);
+  --scrim: rgba(0, 0, 0, 0.5);
+  color-scheme: dark;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+/*
+ * Names the older stylesheet used, kept as aliases so every existing rule picks up the new values.
+ * New code uses the names above.
+ */
+:root {
+  --panel: var(--surface);
+  --panel-alt: var(--raised);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --muted: var(--text-subtle);
+  --accent-strong: var(--accent-hover);
+  --accent-soft: var(--accent-subtle);
+  --bad: var(--alarm);
+  --live: var(--accent);
+  --shadow: var(--shadow-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

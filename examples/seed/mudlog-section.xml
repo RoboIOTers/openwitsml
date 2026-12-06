@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mudLogs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <mudLog uidWell="Noor-01" uidWellbore="Noor-01-WB1" uid="MUD-2">
+    <nameWell>Noor-01</nameWell>
+    <nameWellbore>Noor-01 WB1</nameWellbore>
+    <name>Mud Log 1000-1250 m</name>
+    <dTim>2026-10-24T06:00:00.000Z</dTim>
+    <mudLogCompany>Example Mudlogging</mudLogCompany>
+    <startMd uom="m">1000</startMd>
+    <endMd uom="m">1250</endMd>
+    <geologyInterval uid="GI1">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1000</mdTop>
+      <mdBottom uom="m">1020</mdBottom>
+      <lithology uid="GI1-L1">
+        <type>sandstone</type>
+        <codeLith>Ss</codeLith>
+        <lithPc uom="%">70</lithPc>
+      </lithology>
+      <lithology uid="GI1-L2">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">30</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI2">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1020</mdTop>
+      <mdBottom uom="m">1045</mdBottom>
+      <lithology uid="GI2-L1">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">90</lithPc>
+      </lithology>
+      <lithology uid="GI2-L2">
+        <type>siltstone</type>
+        <codeLith>Slt</codeLith>
+        <lithPc uom="%">10</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI3">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1045</mdTop>
+      <mdBottom uom="m">1060</mdBottom>
+      <lithology uid="GI3-L1">
+        <type>siltstone</type>
+        <codeLith>Slt</codeLith>
+        <lithPc uom="%">60</lithPc>
+      </lithology>
+      <lithology uid="GI3-L2">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">40</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI4">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1060</mdTop>
+      <mdBottom uom="m">1085</mdBottom>
+      <lithology uid="GI4-L1">
+        <type>limestone</type>
+        <codeLith>Ls</codeLith>
+        <lithPc uom="%">80</lithPc>
+      </lithology>
+      <lithology uid="GI4-L2">
+        <type>dolomite</type>
+        <codeLith>Dol</codeLith>
+        <lithPc uom="%">20</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI5">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1085</mdTop>
+      <mdBottom uom="m">1100</mdBottom>
+      <lithology uid="GI5-L1">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">100</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI6">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1100</mdTop>
+      <mdBottom uom="m">1125</mdBottom>
+      <lithology uid="GI6-L1">
+        <type>sandstone</type>
+        <codeLith>Ss</codeLith>
+        <lithPc uom="%">85</lithPc>
+      </lithology>
+      <lithology uid="GI6-L2">
+        <type>siltstone</type>
+        <codeLith>Slt</codeLith>
+        <lithPc uom="%">15</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI7">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1125</mdTop>
+      <mdBottom uom="m">1135</mdBottom>
+      <lithology uid="GI7-L1">
+        <type>coal</type>
+        <codeLith>C</codeLith>
+        <lithPc uom="%">60</lithPc>
+      </lithology>
+      <lithology uid="GI7-L2">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">40</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI8">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1135</mdTop>
+      <mdBottom uom="m">1160</mdBottom>
+      <lithology uid="GI8-L1">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">75</lithPc>
+      </lithology>
+      <lithology uid="GI8-L2">
+        <type>sandstone</type>
+        <codeLith>Ss</codeLith>
+        <lithPc uom="%">25</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI9">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1160</mdTop>
+      <mdBottom uom="m">1180</mdBottom>
+      <lithology uid="GI9-L1">
+        <type>dolomite</type>
+        <codeLith>Dol</codeLith>
+        <lithPc uom="%">70</lithPc>
+      </lithology>
+      <lithology uid="GI9-L2">
+        <type>limestone</type>
+        <codeLith>Ls</codeLith>
+        <lithPc uom="%">30</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI10">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1180</mdTop>
+      <mdBottom uom="m">1195</mdBottom>
+      <lithology uid="GI10-L1">
+        <type>anhydrite</type>
+        <codeLith>Anhy</codeLith>
+        <lithPc uom="%">60</lithPc>
+      </lithology>
+      <lithology uid="GI10-L2">
+        <type>dolomite</type>
+        <codeLith>Dol</codeLith>
+        <lithPc uom="%">40</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI11">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1195</mdTop>
+      <mdBottom uom="m">1225</mdBottom>
+      <lithology uid="GI11-L1">
+        <type>sandstone</type>
+        <codeLith>Ss</codeLith>
+        <lithPc uom="%">90</lithPc>
+      </lithology>
+      <lithology uid="GI11-L2">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">10</lithPc>
+      </lithology>
+    </geologyInterval>
+    <geologyInterval uid="GI12">
+      <typeLithology>cuttings</typeLithology>
+      <mdTop uom="m">1225</mdTop>
+      <mdBottom uom="m">1250</mdBottom>
+      <lithology uid="GI12-L1">
+        <type>shale</type>
+        <codeLith>Sh</codeLith>
+        <lithPc uom="%">80</lithPc>
+      </lithology>
+      <lithology uid="GI12-L2">
+        <type>limestone</type>
+        <codeLith>Ls</codeLith>
+        <lithPc uom="%">20</lithPc>
+      </lithology>
+    </geologyInterval>
+    <commonData>
+      <itemState>actual</itemState>
+    </commonData>
+  </mudLog>
+</mudLogs>

@@ -1,0 +1,889 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpenWITSML Field Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  /* Layout: a sticky chapter list on the left, one long illustrated guide on the right; rig side is
+     always teal and town side always indigo in every drawing, so the reader learns the colour once. */
+  :root {
+    --bg: #f3f5f8;
+    --panel: #ffffff;
+    --fg: #1a2330;
+    --muted: #5b6878;
+    --line: #d3dae4;
+    --soft: #e8edf4;
+    --rig: #0d7a69;
+    --rig-soft: #d6efea;
+    --town: #3752b0;
+    --town-soft: #dde3f7;
+    --ok: #2b8a4b;
+    --warn: #b0761a;
+    --bad: #b1372c;
+    --code: #e9edf3;
+    --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+    --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", Consolas, "Courier New", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f141b; --panel: #161d27; --fg: #e3e8ef; --muted: #96a2b4; --line: #2a3442; --soft: #1c2531;
+      --rig: #3fc2ab; --rig-soft: #123b35; --town: #8fa2f2; --town-soft: #212b4d;
+      --ok: #5cc27d; --warn: #e2a94c; --bad: #ef7d70; --code: #1b2430; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f141b; --panel: #161d27; --fg: #e3e8ef; --muted: #96a2b4; --line: #2a3442; --soft: #1c2531;
+    --rig: #3fc2ab; --rig-soft: #123b35; --town: #8fa2f2; --town-soft: #212b4d;
+    --ok: #5cc27d; --warn: #e2a94c; --bad: #ef7d70; --code: #1b2430; color-scheme: dark;
+  }
+
+  body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.55; }
+  .wrap {
+    max-width: 1180px; margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 24px 64px;
+  }
+  .page { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; align-items: start; }
+  @media (max-width: 900px) { .page { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+
+  /* chapter list */
+  .toc { position: sticky; top: 16px; font-size: 14px; }
+  .toc h2 { font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+  .toc ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .toc a { display: block; padding: 5px 8px; border-left: 2px solid var(--line); color: var(--fg); text-decoration: none; }
+  .toc a:hover, .toc a:focus-visible { border-left-color: var(--town); background: var(--soft); outline: none; }
+  .toc .grp { margin-top: 10px; padding-left: 8px; font-size: 12px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+  @media (max-width: 900px) {
+    .toc { position: static; }
+    .toc ol { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+    .toc a { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+    .toc .grp { display: none; }
+  }
+
+  main { min-width: 0; }
+  h1 { font-family: var(--display); font-size: clamp(34px, 5vw, 52px); line-height: 1.05; margin: 0 0 12px; text-wrap: balance; }
+  h2 { font-family: var(--display); font-size: 28px; line-height: 1.15; margin: 56px 0 8px; text-wrap: balance; padding-top: 8px; border-top: 1px solid var(--line); }
+  h3 { font-family: var(--display); font-size: 20px; margin: 28px 0 6px; text-wrap: balance; }
+  p, li { max-width: 72ch; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 64ch; margin: 0 0 20px; }
+  .eyebrow { font-family: var(--display); font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+  .who { display: inline-block; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 1px 7px; margin-left: 8px; vertical-align: middle; font-family: var(--body); font-weight: 500; }
+  a { color: var(--town); }
+  code, kbd { font-family: var(--mono); font-size: .9em; background: var(--code); padding: 1px 5px; border-radius: 3px; }
+  pre { font-family: var(--mono); font-size: 13px; line-height: 1.5; background: var(--code); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; overflow-x: auto; max-width: 100%; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  figure { margin: 20px 0; }
+  figure svg { max-width: 100%; height: auto; display: block; font-family: var(--body); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; max-width: 72ch; }
+  svg text { fill: currentColor; font-size: 12px; }
+  svg .small { font-size: 11px; fill: var(--muted); }
+  svg .mono { font-family: var(--mono); font-size: 11px; }
+  svg .bold { font-family: var(--display); font-weight: 600; font-size: 13px; }
+  svg .rig-fill { fill: var(--rig-soft); stroke: var(--rig); }
+  svg .town-fill { fill: var(--town-soft); stroke: var(--town); }
+  svg .panel-fill { fill: var(--panel); stroke: currentColor; }
+  svg .soft-fill { fill: var(--soft); stroke: var(--line); }
+  svg .rig-stroke { stroke: var(--rig); }
+  svg .town-stroke { stroke: var(--town); }
+  svg .rig-text { fill: var(--rig); }
+  svg .town-text { fill: var(--town); }
+  svg .ok { fill: var(--ok); } svg .warn { fill: var(--warn); } svg .bad { fill: var(--bad); }
+  svg .ok-s { stroke: var(--ok); } svg .warn-s { stroke: var(--warn); } svg .bad-s { stroke: var(--bad); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; margin: 14px 0; }
+  .tbl { overflow-x: auto; max-width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--display); font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  td code { white-space: nowrap; }
+  tbody tr:nth-child(odd) td { background: color-mix(in srgb, var(--soft) 45%, transparent); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 18px 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+  .card h4 { font-family: var(--display); font-size: 17px; margin: 0 0 4px; }
+  .card .role { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .card p { font-size: 14.5px; margin: 6px 0 0; }
+  .card ul { font-size: 14px; margin: 8px 0 0; padding-left: 18px; }
+  .card li { margin: 2px 0; }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 10px; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 12px; align-items: start; max-width: none; }
+  .steps li::before { content: counter(s); font-family: var(--display); font-weight: 700; font-size: 16px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--town); color: var(--panel); }
+  .steps li strong { display: block; font-family: var(--display); font-size: 17px; }
+
+  .tabbar { display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px 8px 0 0; padding: 8px 10px 0; margin-top: 18px; }
+  .tabbar span { font-size: 13.5px; padding: 6px 12px; border-radius: 6px 6px 0 0; color: var(--muted); border: 1px solid transparent; border-bottom: none; }
+  .tabbar span.on { color: var(--fg); background: var(--bg); border-color: var(--line); font-weight: 500; }
+  .tabdesc { border: 1px solid var(--line); border-top: none; border-radius: 0 0 8px 8px; background: var(--panel); padding: 4px 16px 10px; margin-bottom: 18px; }
+  .tabdesc dl { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 6px 14px; margin: 10px 0 0; font-size: 14.5px; }
+  .tabdesc dt { font-family: var(--display); font-weight: 600; }
+  .tabdesc dd { margin: 0; }
+  @media (max-width: 560px) { .tabdesc dl { grid-template-columns: minmax(0, 1fr); } .tabdesc dd { margin-bottom: 6px; } }
+
+  .note { border-left: 3px solid var(--warn); background: var(--soft); padding: 10px 14px; border-radius: 0 6px 6px 0; font-size: 14.5px; margin: 16px 0; max-width: 72ch; }
+  .note.good { border-left-color: var(--ok); }
+  .pill { display: inline-block; font-size: 12px; font-weight: 500; padding: 1px 8px; border-radius: 999px; border: 1px solid; }
+  .pill.ok { color: var(--ok); } .pill.warn { color: var(--warn); } .pill.bad { color: var(--bad); } .pill.off { color: var(--muted); }
+  .kv { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 16px; font-size: 14.5px; margin: 10px 0; }
+  .kv dt { font-family: var(--mono); font-size: 13px; }
+  .kv dd { margin: 0; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--muted); margin: 6px 0 0; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; vertical-align: -2px; margin-right: 6px; border: 1px solid; }
+  .legend .r { background: var(--rig-soft); border-color: var(--rig); }
+  .legend .t { background: var(--town-soft); border-color: var(--town); }
+  .foot { margin-top: 48px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<div class="wrap">
+<div class="page">
+
+<nav class="toc" aria-label="Chapters">
+  <h2>Chapters</h2>
+  <ol>
+    <li><a href="#overview">What OpenWITSML is</a></li>
+    <li><a href="#people">Who uses it, for what</a></li>
+    <li class="grp">Getting going</li>
+    <li><a href="#install">Install and first run</a></li>
+    <li><a href="#screen">The screen</a></li>
+    <li class="grp">Use cases</li>
+    <li><a href="#browse">Browse and inspect a store</a></li>
+    <li><a href="#logs">Logs, surveys, mud logs</a></li>
+    <li><a href="#sync">Replicate rig to town</a></li>
+    <li><a href="#operate">Repair, prove, govern</a></li>
+    <li><a href="#wits0">WITS0 in and out</a></li>
+    <li><a href="#alerts">Watch and alert</a></li>
+    <li><a href="#edit">Edit a store safely</a></li>
+    <li><a href="#cli">Command line and library</a></li>
+    <li class="grp">Running it for real</li>
+    <li><a href="#security">Sign-in, roles, secrets</a></li>
+    <li><a href="#network">Rig networks</a></li>
+    <li><a href="#packaging">Installers and updates</a></li>
+    <li><a href="#simulate">Try it without a rig</a></li>
+    <li><a href="#reference">Reference</a></li>
+    <li><a href="#glossary">Glossary</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<p class="eyebrow">OpenWITSML 0.2.0 · illustrated tutorial</p>
+<h1>The open-source WITSML client for the rig, explained end to end</h1>
+<p class="lede">What each part does, who it is for, and how the pieces behave when the satellite link drops at 03:00. Every drawing shows a mechanism you would otherwise have to reconstruct from the docs.</p>
+
+<h2 id="overview">1. What OpenWITSML is</h2>
+<p>Rigs produce drilling data as <strong>WITSML</strong> objects in a store run by the electronic drilling recorder (EDR) or the mud-logging contractor. Town needs a copy of that data in its own store, live, through a link that fails often. OpenWITSML is a free, vendor-neutral client that <em>browses</em> any WITSML 1.3.1.1 or 1.4.1.1 store, <em>views</em> logs, surveys and mud logs, <em>replicates</em> rig data to one or more town stores with the names and units town wants, <em>converts</em> WITS0 feeds into WITSML and back, and <em>tells someone</em> when the copy falls behind.</p>
+<p>It is an open alternative to the closed replicators that ship with an EDR and the Windows-only browsers of the 2010s, and it is a library first, so a cloud platform can reuse the same protocol code.</p>
+
+<figure>
+<svg viewBox="0 0 900 330" role="img" aria-label="On the rig an EDR writes to the rig WITSML store; the OpenWITSML daemon reads it over SOAP and writes to one or more town stores over the satellite link; the desktop screen and the command line only talk to the daemon on localhost.">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker>
+    <marker id="ar-rig" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--rig)"/></marker>
+    <marker id="ar-town" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--town)"/></marker>
+  </defs>
+  <!-- rig boundary -->
+  <rect x="10" y="12" width="590" height="306" rx="10" class="rig-fill" fill-opacity=".35" stroke-dasharray="6 4"/>
+  <text x="26" y="34" class="bold rig-text">RIG</text>
+  <!-- town boundary -->
+  <rect x="690" y="12" width="200" height="306" rx="10" class="town-fill" fill-opacity=".35" stroke-dasharray="6 4"/>
+  <text x="706" y="34" class="bold town-text">TOWN</text>
+
+  <!-- EDR -->
+  <rect x="30" y="60" width="130" height="54" rx="6" class="panel-fill"/>
+  <text x="95" y="83" text-anchor="middle" class="bold">EDR / mud logger</text>
+  <text x="95" y="101" text-anchor="middle" class="small">EDR, mud logging, MWD</text>
+  <!-- rig store -->
+  <rect x="220" y="60" width="150" height="54" rx="6" class="rig-fill"/>
+  <text x="295" y="83" text-anchor="middle" class="bold">Rig WITSML store</text>
+  <text x="295" y="101" text-anchor="middle" class="small">1.3.1.1 or 1.4.1.1, SOAP</text>
+  <line x1="160" y1="87" x2="218" y2="87" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="189" y="80" text-anchor="middle" class="small">writes</text>
+  <!-- WITS0 sender -->
+  <rect x="30" y="140" width="130" height="44" rx="6" class="panel-fill"/>
+  <text x="95" y="158" text-anchor="middle" class="bold">WITS0 sender</text>
+  <text x="95" y="175" text-anchor="middle" class="small">TCP, UDP or serial</text>
+
+  <!-- daemon -->
+  <rect x="200" y="140" width="380" height="110" rx="8" class="panel-fill" stroke-width="1.5"/>
+  <text x="390" y="162" text-anchor="middle" class="bold">openwitsml daemon · Node · 127.0.0.1:7391</text>
+  <text x="214" y="186" class="small">• owns every store connection (SOAP, ETP)</text>
+  <text x="214" y="204" class="small">• sync engine, WITS0 in/out, alerts, audit, /metrics</text>
+  <text x="214" y="222" class="small">• HTTP + SSE API; serves the screen</text>
+  <text x="214" y="240" class="small">• SQLite state: jobs, checkpoints, spool, ledger</text>
+  <line x1="160" y1="162" x2="198" y2="162" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+  <line x1="295" y1="114" x2="295" y2="138" stroke="var(--rig)" stroke-width="1.5" marker-end="url(#ar-rig)" marker-start="url(#ar-rig)"/>
+  <text x="305" y="130" class="small">reads logs, polls or ETP push</text>
+
+  <!-- UI and CLI -->
+  <rect x="200" y="272" width="180" height="40" rx="6" class="panel-fill"/>
+  <text x="290" y="290" text-anchor="middle" class="bold">Desktop screen (React)</text>
+  <text x="290" y="305" text-anchor="middle" class="small">in the Tauri shell or a browser</text>
+  <rect x="400" y="272" width="180" height="40" rx="6" class="panel-fill"/>
+  <text x="490" y="290" text-anchor="middle" class="bold">openwitsml CLI</text>
+  <text x="490" y="305" text-anchor="middle" class="small">talks to stores directly</text>
+  <line x1="290" y1="270" x2="290" y2="252" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+  <text x="300" y="265" class="small">localhost only</text>
+
+  <!-- link to town -->
+  <line x1="580" y1="195" x2="688" y2="195" stroke="var(--town)" stroke-width="2" marker-end="url(#ar-town)" stroke-dasharray="8 5"/>
+  <text x="634" y="186" text-anchor="middle" class="small">VSAT / cell, drops often</text>
+  <text x="634" y="212" text-anchor="middle" class="small">writes, verifies</text>
+  <!-- town stores -->
+  <rect x="710" y="60" width="160" height="54" rx="6" class="town-fill"/>
+  <text x="790" y="83" text-anchor="middle" class="bold">Operator store</text>
+  <text x="790" y="101" text-anchor="middle" class="small">company mnemonics, SI units</text>
+  <rect x="710" y="168" width="160" height="54" rx="6" class="town-fill"/>
+  <text x="790" y="191" text-anchor="middle" class="bold">Contractor store</text>
+  <text x="790" y="209" text-anchor="middle" class="small">same job, second target</text>
+  <rect x="710" y="250" width="160" height="54" rx="6" class="panel-fill"/>
+  <text x="790" y="273" text-anchor="middle" class="bold">Teams / Slack / email</text>
+  <text x="790" y="291" text-anchor="middle" class="small">alerts; Prometheus scrapes /metrics</text>
+  <line x1="690" y1="195" x2="708" y2="195" stroke="var(--town)" stroke-width="1.5"/>
+  <path d="M690 195 L700 195 L700 87 L708 87" fill="none" stroke="var(--town)" stroke-width="1.5" marker-end="url(#ar-town)"/>
+  <path d="M690 195 L700 195 L700 277 L708 277" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+</svg>
+<figcaption>Daemon-first: all WITSML traffic goes through one small local service that keeps running when nobody is signed in. The screen is only a window onto it. One job can fan out to several town stores.</figcaption>
+</figure>
+
+<div class="legend"><span><i class="r"></i>rig side, always teal</span><span><i class="t"></i>town side, always indigo</span></div>
+
+<h3>Protocols it speaks</h3>
+<div class="tbl"><table>
+<thead><tr><th>Protocol</th><th>What for</th><th>State</th></tr></thead>
+<tbody>
+<tr><td>WITSML 1.3.1.1 and 1.4.1.1 over SOAP</td><td>Browsing, reading log data, writing. The seven WMLS operations, GetCap negotiation, lossless conversion between the two versions.</td><td>Done, drilled against PDS WITSMLstudio</td></tr>
+<tr><td>WITS0 (Level 0)</td><td>Plain-text rig feeds in over TCP, UDP or serial; WITSML logs back out as WITS0.</td><td>Done, records 1, 2, 8, 12 plus custom items</td></tr>
+<tr><td>ETP 1.1</td><td>Push streaming from stores that offer it; wakes sync jobs so town is seconds, not a poll, behind.</td><td>Done, reconnecting</td></tr>
+<tr><td>ETP 1.2 and WITSML 2.0</td><td>Channel subscriptions, growing-object notifications.</td><td>Roadmap (M6)</td></tr>
+</tbody></table></div>
+
+<h2 id="people">2. Who uses it, for what</h2>
+<p>The same install serves six kinds of people. Each card names the chapters that matter to them.</p>
+<div class="cards">
+  <div class="card"><div class="role">On the rig</div><h4>Data engineer / EDR tech</h4><p>Sets up the rig-to-town copy once and wants it to survive the link, a reboot and a well change without being touched.</p><ul><li><a href="#sync">Replicate rig to town</a></li><li><a href="#network">Proxies and certificates</a></li><li><a href="#packaging">Start with Windows, service</a></li></ul></div>
+  <div class="card"><div class="role">On the rig</div><h4>Mud logger / MWD engineer</h4><p>Has a unit that speaks WITS0 and a client that wants WITSML. Needs the feed to spool through outages and the gas curves to arrive with the right names.</p><ul><li><a href="#wits0">WITS0 in and out</a></li><li><a href="#logs">Mud logs with gas and shows</a></li></ul></div>
+  <div class="card"><div class="role">In town</div><h4>Company man / drilling engineer</h4><p>Wants to open one screen, see every rig green, and be paged when it is not.</p><ul><li><a href="#alerts">Dashboard and alerts</a></li><li><a href="#logs">Follow live, surveys in 3D</a></li></ul></div>
+  <div class="card"><div class="role">In town</div><h4>Data manager</h4><p>Keeps many rigs from colliding in one store, repairs a bad day, proves what was delivered, owns the company mnemonic dictionary.</p><ul><li><a href="#operate">Repair, prove, govern</a></li><li><a href="#edit">Edit a store safely</a></li></ul></div>
+  <div class="card"><div class="role">IT</div><h4>Infrastructure and security</h4><p>Needs it to install without admin, speak the proxy, not open ports, and be monitored like everything else.</p><ul><li><a href="#security">Sign-in, roles, secrets</a></li><li><a href="#network">Rig networks</a></li><li><a href="#packaging">Installers and updates</a></li></ul></div>
+  <div class="card"><div class="role">Developer</div><h4>Integrator / contributor</h4><p>Wants a typed client library, a CLI for scripts, a stable HTTP API and CI that runs the tests.</p><ul><li><a href="#cli">Command line and library</a></li><li><a href="#simulate">Try it without a rig</a></li><li><a href="#reference">API reference</a></li></ul></div>
+</div>
+
+<h2 id="install">3. Install and first run <span class="who">everyone</span></h2>
+<p>There are three ways to run it. All three give the same screen and the same API.</p>
+<div class="tbl"><table>
+<thead><tr><th>Where</th><th>How</th><th>Needs admin?</th><th>Runs 24/7?</th></tr></thead>
+<tbody>
+<tr><td>Rig laptop or PC</td><td><code>OpenWITSML_0.2.0_x64-setup.exe</code>, about 25 MB. Installs for the current user. Bundles Node, the daemon and the screen.</td><td>No</td><td>While signed in, if <em>Start with Windows (in the tray)</em> is on</td></tr>
+<tr><td>Rig PC, unattended</td><td>Same installer plus the Windows service from <code>tools/install-service.ps1</code>. The app becomes a window onto the service.</td><td>Yes, once</td><td>Yes</td></tr>
+<tr><td>Linux server or container</td><td><code>deploy/Dockerfile</code>, <code>docker-compose.yml</code> or the systemd unit. First admin from the host with <code>tools/first-admin.mjs</code>.</td><td>Root for systemd</td><td>Yes</td></tr>
+<tr><td>IT deployment</td><td><code>OpenWITSML_0.2.0_x64_en-US.msi</code>, per machine.</td><td>Yes</td><td>With the service</td></tr>
+</tbody></table></div>
+<div class="note">The installers are not yet code-signed, so Windows SmartScreen warns on first run: choose <em>More info</em>, then <em>Run anyway</em>. The update mechanism is signed (see <a href="#packaging">chapter 15</a>); this warning is only about the first download.</div>
+
+<h3>First ten minutes</h3>
+<ol class="steps">
+  <li><div><strong>Open the app.</strong> The shell asks <code>127.0.0.1:7391/health</code> whether a daemon is already running. If not, it starts the bundled one in the tray and shows its screen. Closing the window hides it; sync keeps running.</div></li>
+  <li><div><strong>Notice "sign-in off" in the header.</strong> Until the first user exists, only programs on this computer can use the daemon. Other web pages on the PC are refused by CORS, and other machines get 403.</div></li>
+  <li><div><strong>Create the first admin</strong> in the <em>Users</em> tab. From that moment every request needs a session. Passwords are scrypt-hashed; eight characters minimum.</div></li>
+  <li><div><strong>Add a connection</strong> to the rig store: URL, user, password, optionally an ETP WebSocket URL. The password is sealed at rest with a DPAPI-protected key and never returned by the API. The daemon does GetVersion then GetCap and shows the store's version and limits.</div></li>
+  <li><div><strong>Pick the connection</strong> in the left pane. The tree loads wells, wellbores and their logs, trajectories, mud logs and other objects. You are browsing.</div></li>
+  <li><div><strong>No store yet?</strong> <code>docs/TEST-SERVER.md</code> installs the open-source PDS WITSMLstudio Store locally with one script and seeds it from <code>examples/seed</code>. The WITS0 simulator in <code>tools/wits-sim.mjs</code> plays a rig.</div></li>
+</ol>
+
+<h2 id="screen">4. The screen <span class="who">everyone</span></h2>
+<p>The window has three panes: stores, the store tree, and tabs on the right. The Dashboard is the tab it opens on. The two left panes can be dragged wider or narrower by the grip in their bottom-right corner, and the switch at the top right picks the colour scheme: <em>Auto</em> follows the operating system, <em>Light</em> and <em>Dark</em> stay put; the choice is remembered on this PC. The <strong>Help</strong> tab (also <em>Help and About</em> in the tray menu) holds a six-step user guide, this tutorial, the About section with the version and the maintainer, and the terms of use and disclaimer. Other PCs on the rig network can open the same screen in a browser once sign-in is on and the daemon listens on the network (<code>docs/NETWORK.md</code>, "Several PCs on the rig").</p>
+<div class="tabbar"><span class="on">Dashboard</span><span>Inspector</span><span>Edit</span><span>Query console</span><span>Sync</span><span>WITS0</span><span>Audit</span><span>Users</span></div>
+<div class="tabdesc"><dl>
+  <dt>Dashboard</dt><dd>Every sync job and WITS0 feed, grouped per rig with a rollup pill, open alerts with <em>acknowledge</em>, latest warnings, disk and spool usage. Refreshes every 5 s. <a href="#alerts">Chapter 10</a>.</dd>
+  <dt>Inspector</dt><dd>Whatever is selected in the tree: a well or wellbore's details, a log in the track viewer, a trajectory in plan, section and 3D, a mud log with lithology and gas, any other object as structured XML. <a href="#browse">Chapters 5 and 6</a>.</dd>
+  <dt>Edit</dt><dd>Change an object's XML with GetCap-aware pre-flight checks, see the minimal UpdateInStore diff, add from a template, guarded delete, copy a well to another store. <a href="#edit">Chapter 11</a>.</dd>
+  <dt>Query console</dt><dd>Raw WMLS calls: pick an operation and object type, edit the query XML and OptionsIn, see the reply and timing. For the engineer who wants to see exactly what the store said.</dd>
+  <dt>Sync</dt><dd>Sync jobs: editor (source, logs, trajectories, mud logs, other objects, one or more targets, dictionary, backfill, gap scan, deletions), per-target status, <em>Repair…</em>, delivery ledger with CSV, named dictionaries. <a href="#sync">Chapters 7 and 8</a>.</dd>
+  <dt>WITS0</dt><dd>Feeds in and outputs out, channel tables per record, serial settings, spool depth. <a href="#wits0">Chapter 9</a>.</dd>
+  <dt>Audit</dt><dd>Every write, copy, created object, configuration change, sign-in and refused request, with the user name. Filterable by the current selection.</dd>
+  <dt>Users</dt><dd>Admins manage users and roles here; everyone else sees <em>Account</em> and can change their own password. <a href="#security">Chapter 13</a>.</dd>
+</dl></div>
+
+<h2 id="browse">5. Browse and inspect a store <span class="who">viewer</span></h2>
+<p>Connect, expand a well, expand a wellbore, and the tree lists its time and depth logs, trajectories, mud logs and every other object type the store reports (messages, BHA runs, tubulars, wellbore geometry, fluids, ops reports and more). Select anything and the Inspector shows it. Behind the tree the daemon issues the field-proven header queries the stores answer fastest, and pages large replies rather than asking for everything at once.</p>
+<ul>
+  <li><strong>Active only.</strong> Filter the well list to wells the store marks active; this is also what <em>follow the rig's active well</em> uses.</li>
+  <li><strong>Both WITSML versions.</strong> A 1.3.1.1 store and a 1.4.1.1 store look the same in the tree. Conversion is driven by schema tables generated from the Energistics DevKit and verified to round-trip losslessly.</li>
+  <li><strong>Units and mnemonics as the store has them</strong>, with the unit engine (Energistics symbol grammar plus rig aliases) ready to convert on export or sync.</li>
+  <li><strong>Query console</strong> when you need the raw reply: the same client, any operation, with timings.</li>
+</ul>
+
+<h2 id="logs">6. Logs, surveys and mud logs <span class="who">viewer</span></h2>
+<h3>The log viewer</h3>
+<p>Select a log and the Inspector draws it as canvas tracks: zoom and pan, hover readout, a lithology column beside depth curves when the wellbore has a mud log. Pick which curves show; the last choice per log and any named <strong>curve presets</strong> are remembered on this PC. On a time log, <strong>Follow live</strong> tails the end of the log and, when the connection has an ETP URL, takes the rows as pushes instead of polling. Replies larger than the store's cap are paged, so a one-day, 1-second, 12-curve log opens. The <strong>Table</strong> view shows the same rows as text, the index column fixed while the curves scroll sideways; it renders only the rows in view, so a day of rows scrolls as one table and Follow live keeps the newest row in view until you scroll up to look at something. Switching to another tab does not stop it: the Inspector keeps following in the background and is as you left it when you come back. Under each curve name in the table is a unit picker: choose <code>ft</code> under a depth in metres and that column is shown converted, while the store, LAS and CSV keep the store's units. The <strong>Curves</strong> table below the data lists every curve with its unit, type and range; when a sync job carries this log, three more columns (<em>Sent</em>, <em>In town as</em>, <em>Town unit</em>) show and change what town receives, and <strong>Save town mapping</strong> writes straight into the job.</p>
+<p><strong>Export</strong> any log or window of it as LAS 2.0 or CSV. The CSV can carry <em>local time for Excel</em> next to the UTC index, with the offset you state, so a spreadsheet opens in rig time without losing the original.</p>
+
+<h3>Surveys: plan, section, 3D and anti-collision</h3>
+<p>A trajectory opens as plan view, vertical section and a true-scale 3D path you can drag and zoom. When the store only has measured depth, inclination and azimuth, positions come from minimum curvature. Switch metres and feet. The QC columns show each station's status, survey tool and the total gravity, total magnetic field and dip the tool reported, so a bad station is visible next to the good ones.</p>
+<figure>
+<svg viewBox="0 0 760 250" role="img" aria-label="Two well paths in section view; the reference well is teal and an offset well indigo; a ladder of separation measurements every ten metres along the reference well shows the closest approach, with a separation factor beside it.">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <!-- surface -->
+  <line x1="20" y1="30" x2="470" y2="30" stroke="currentColor" stroke-width="1"/>
+  <text x="24" y="24" class="small">surface</text>
+  <text x="300" y="24" class="small" text-anchor="middle">section view, true scale</text>
+  <!-- reference well -->
+  <path d="M120 30 C120 90 130 130 190 170 S320 215 420 225" fill="none" stroke="var(--rig)" stroke-width="3"/>
+  <text x="80" y="60" class="rig-text bold">Noor-01 (reference)</text>
+  <!-- offset well -->
+  <path d="M300 30 C300 80 290 120 250 150 S215 200 230 235" fill="none" stroke="var(--town)" stroke-width="3"/>
+  <text x="308" y="60" class="town-text bold">Offset well</text>
+  <!-- ladder rungs -->
+  <line x1="148" y1="105" x2="290" y2="118" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="170" y1="150" x2="258" y2="140" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="225" y1="188" x2="232" y2="170" stroke="var(--bad)" stroke-width="2"/>
+  <line x1="290" y1="207" x2="222" y2="205" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3"/>
+  <circle cx="228" cy="179" r="5" fill="none" stroke="var(--bad)" stroke-width="2"/>
+  <text x="240" y="183" class="small bad">closest approach</text>
+  <!-- ladder plot -->
+  <rect x="520" y="30" width="220" height="200" class="soft-fill" rx="4"/>
+  <text x="630" y="24" class="small" text-anchor="middle">ladder plot: separation vs MD</text>
+  <line x1="545" y1="40" x2="545" y2="215" stroke="currentColor" stroke-width="1" marker-end="url(#ar2)"/>
+  <line x1="545" y1="215" x2="730" y2="215" stroke="currentColor" stroke-width="1" marker-end="url(#ar2)"/>
+  <text x="737" y="212" class="small" text-anchor="end">MD</text>
+  <text x="552" y="48" class="small">m</text>
+  <polyline points="545,70 580,80 610,110 640,165 665,195 690,170 715,150" fill="none" stroke="var(--bad)" stroke-width="2"/>
+  <text x="552" y="195" class="small">every 10 m</text>
+  <circle cx="665" cy="195" r="4" class="bad"/>
+  <text x="640" y="235" class="small" text-anchor="middle">min sep. 4.1 m · SF 1.3</text>
+  <text x="558" y="70" class="small">120</text>
+  <text x="558" y="140" class="small">40</text>
+</svg>
+<figcaption>Anti-collision: offset wells are placed from their surface locations, the closest approach is computed every 10 m along the reference well, and an indicative separation factor is shown. Indicative means it is a planning aid, not a certified anti-collision report.</figcaption>
+</figure>
+
+<h3>Mud logs</h3>
+<p>A mud log opens as a lithology column against depth with each interval's description, rate of penetration and, when the contractor records them, the <strong>shows</strong>, the <strong>chromatograph</strong> (C1 to C5 and beyond) and <strong>total gas</strong> in a "Gas and shows" table. These are the same fields the sync engine carries to town, so what town sees is what the unit logged.</p>
+
+<h2 id="sync">7. Replicate rig to town <span class="who">editor sets up · operator runs</span></h2>
+<p>This is the core. A <strong>sync job</strong> names one source (a wellbore on the rig store and which of its logs, trajectories, mud logs and other objects to copy) and one or more <strong>targets</strong> (a store, a well and wellbore uid, optional naming templates). Every few seconds, or when an ETP push arrives, the job runs a <em>pass</em>.</p>
+
+<figure>
+<svg viewBox="0 0 900 290" role="img" aria-label="One sync pass: the job reads the rig log from the index after the checkpoint, maps mnemonics and units through the dictionary, writes a batch sized to the target's GetCap limits, reads the target back to verify, then records the checkpoint. The loop repeats every tick or on an ETP push, and a gap scanner periodically compares a window of indices on both sides and refills what is missing.">
+  <defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <!-- source -->
+  <rect x="10" y="90" width="120" height="70" rx="6" class="rig-fill"/>
+  <text x="70" y="118" text-anchor="middle" class="bold">Rig log</text>
+  <text x="70" y="136" text-anchor="middle" class="small">time or depth index</text>
+  <!-- steps -->
+  <g>
+    <rect x="170" y="90" width="130" height="70" rx="6" class="panel-fill"/>
+    <text x="235" y="113" text-anchor="middle" class="bold">1 · read</text>
+    <text x="235" y="130" text-anchor="middle" class="small">from target end index</text>
+    <text x="235" y="146" text-anchor="middle" class="small">or job backfill start</text>
+  </g>
+  <g>
+    <rect x="330" y="90" width="130" height="70" rx="6" class="panel-fill"/>
+    <text x="395" y="113" text-anchor="middle" class="bold">2 · map</text>
+    <text x="395" y="130" text-anchor="middle" class="small">mnemonics, units,</text>
+    <text x="395" y="146" text-anchor="middle" class="small">quality check per curve</text>
+  </g>
+  <g>
+    <rect x="490" y="90" width="130" height="70" rx="6" class="panel-fill"/>
+    <text x="555" y="113" text-anchor="middle" class="bold">3 · write</text>
+    <text x="555" y="130" text-anchor="middle" class="small">batch ≤ GetCap rows,</text>
+    <text x="555" y="146" text-anchor="middle" class="small">halves on error, regrows</text>
+  </g>
+  <g>
+    <rect x="650" y="90" width="130" height="70" rx="6" class="panel-fill"/>
+    <text x="715" y="113" text-anchor="middle" class="bold">4 · verify</text>
+    <text x="715" y="130" text-anchor="middle" class="small">read target back,</text>
+    <text x="715" y="146" text-anchor="middle" class="small">then checkpoint</text>
+  </g>
+  <line x1="130" y1="125" x2="168" y2="125" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <line x1="300" y1="125" x2="328" y2="125" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <line x1="460" y1="125" x2="488" y2="125" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <line x1="620" y1="125" x2="648" y2="125" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <!-- target -->
+  <rect x="800" y="60" width="90" height="60" rx="6" class="town-fill"/>
+  <text x="845" y="85" text-anchor="middle" class="bold">Town log</text>
+  <text x="845" y="102" text-anchor="middle" class="small">re-uid'd</text>
+  <rect x="800" y="140" width="90" height="60" rx="6" class="town-fill"/>
+  <text x="845" y="165" text-anchor="middle" class="bold">2nd target</text>
+  <text x="845" y="182" text-anchor="middle" class="small">same pass</text>
+  <line x1="780" y1="110" x2="798" y2="92" stroke="var(--town)" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <line x1="780" y1="140" x2="798" y2="165" stroke="var(--town)" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <!-- loop -->
+  <path d="M715 162 L715 200 L235 200 L235 162" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar3)"/>
+  <text x="475" y="195" text-anchor="middle" class="small">next pass: every tick (5 s default), or at once on an ETP push · on failure back off 4, 8, 15, 33 s … up to 5 min</text>
+  <!-- checkpoint store -->
+  <rect x="640" y="222" width="150" height="48" rx="6" class="soft-fill"/>
+  <text x="715" y="242" text-anchor="middle" class="bold">Checkpoints (SQLite)</text>
+  <text x="715" y="259" text-anchor="middle" class="small">only what was confirmed</text>
+  <line x1="715" y1="200" x2="715" y2="220" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar3)"/>
+  <!-- gap scanner -->
+  <rect x="10" y="222" width="300" height="48" rx="6" class="soft-fill"/>
+  <text x="160" y="242" text-anchor="middle" class="bold">Gap scanner · every 15 min</text>
+  <text x="160" y="259" text-anchor="middle" class="small">compare index sets in a window on both sides, refill gaps, report extra rows in town</text>
+  <path d="M160 222 L160 170 L70 170 L70 162" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <path d="M310 246 L560 246 L560 162" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <!-- top labels -->
+  <text x="70" y="60" text-anchor="middle" class="small">source wellbore</text>
+  <text x="475" y="40" text-anchor="middle" class="bold">one pass of a sync job</text>
+  <text x="475" y="60" text-anchor="middle" class="small">logs row by row · trajectories, mud logs and other objects whole, when they change</text>
+</svg>
+<figcaption>A pass resumes from the target's own end index, so a checkpoint is only an optimisation and forgetting it never loses data. Writes are verified by reading back before anything is recorded as done.</figcaption>
+</figure>
+
+<h3>What a job can carry</h3>
+<div class="tbl"><table>
+<thead><tr><th>Kind</th><th>How it moves</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>Time log, depth log</td><td>Row by row, in batches, verified</td><td>Increasing or decreasing index. Mnemonic and unit mapping per curve. Data-quality flags per curve.</td></tr>
+<tr><td>Trajectory</td><td>Whole object on a cadence you set</td><td>Stations compared; removed stations can be removed in town with <em>propagateDeletes</em> (1.4.1.1).</td></tr>
+<tr><td>Mud log</td><td>Whole object on a cadence</td><td>Lithology, shows, chromatograph, gas included.</td></tr>
+<tr><td>Other objects</td><td>Whole object when changed</td><td>Messages, BHA runs, tubulars, wellbore geometry, fluids, ops reports, risks and more. Vanished objects this job wrote can be deleted in town.</td></tr>
+<tr><td>Well and wellbore</td><td>Created on the target if missing, with the target uid and name you chose</td><td>Templates <code>{uid}</code>, <code>{rig}</code>, <code>{job}</code> keep rigs apart in one store.</td></tr>
+</tbody></table></div>
+
+<h3>Surviving the link</h3>
+<figure>
+<svg viewBox="0 0 860 200" role="img" aria-label="Timeline: the rig log grows steadily; the town log keeps pace until the link drops at 02:10, then stops growing while the job backs off; when the link returns at 03:40 the job resumes from the town log's own end index and catches up in a few large batches, so the town log has no gap.">
+  <defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+  <text x="20" y="22" class="bold">rig log</text>
+  <rect x="100" y="12" width="720" height="16" rx="3" class="rig-fill"/>
+  <text x="20" y="70" class="bold">town log</text>
+  <rect x="100" y="60" width="300" height="16" rx="3" class="town-fill"/>
+  <rect x="400" y="60" width="260" height="16" rx="3" fill="none" stroke="var(--town)" stroke-dasharray="4 3"/>
+  <rect x="660" y="60" width="160" height="16" rx="3" class="town-fill"/>
+  <!-- catch-up batches -->
+  <rect x="660" y="60" width="90" height="16" fill="var(--town)" fill-opacity=".35"/>
+  <rect x="750" y="60" width="50" height="16" fill="var(--town)" fill-opacity=".55"/>
+  <text x="400" y="56" class="small bad" text-anchor="middle">link down 02:10</text>
+  <text x="660" y="56" class="small ok" text-anchor="middle">link back 03:40</text>
+  <text x="530" y="73" class="small" text-anchor="middle">not yet in town</text>
+  <text x="740" y="98" class="small" text-anchor="middle">catch-up: batches sized to GetCap, resume from town's end</text>
+  <path d="M400 76 L400 90 L660 90 L660 76" fill="none" stroke="currentColor" stroke-width="1" marker-end="url(#ar4)"/>
+  <!-- backoff ticks -->
+  <text x="20" y="130" class="bold">job attempts</text>
+  <line x1="100" y1="124" x2="820" y2="124" stroke="currentColor" stroke-width="1"/>
+  <g fill="var(--ok)">
+    <rect x="120" y="118" width="3" height="12"/><rect x="170" y="118" width="3" height="12"/><rect x="220" y="118" width="3" height="12"/><rect x="270" y="118" width="3" height="12"/><rect x="320" y="118" width="3" height="12"/><rect x="370" y="118" width="3" height="12"/>
+  </g>
+  <g fill="var(--bad)">
+    <rect x="404" y="118" width="3" height="12"/><rect x="412" y="118" width="3" height="12"/><rect x="427" y="118" width="3" height="12"/><rect x="455" y="118" width="3" height="12"/><rect x="505" y="118" width="3" height="12"/><rect x="575" y="118" width="3" height="12"/><rect x="645" y="118" width="3" height="12"/>
+  </g>
+  <g fill="var(--ok)"><rect x="665" y="118" width="3" height="12"/><rect x="690" y="118" width="3" height="12"/><rect x="715" y="118" width="3" height="12"/><rect x="765" y="118" width="3" height="12"/><rect x="815" y="118" width="3" height="12"/></g>
+  <text x="530" y="150" class="small" text-anchor="middle">failures back off 4 s → 8 → 15 → 33 … to 5 min with jitter; the error is logged once, then every 20th</text>
+  <text x="235" y="150" class="small" text-anchor="middle">every 5 s while healthy</text>
+  <text x="460" y="185" class="small" text-anchor="middle">one "Sync job failing" alert after 2 min, one RESOLVED when it clears; nothing is re-sent that town already has</text>
+</svg>
+<figcaption>Outage recovery was drilled live: the link was cut mid-sync and town ended with every row and no gap. Pokes from ETP are ignored while a target is failing, so a flapping link cannot hammer the store.</figcaption>
+</figure>
+
+<h3>Checking a mapping before it runs</h3>
+<p><strong>Preview</strong>, above the channel table, dry-runs the log's mapping as you have it on the screen, saved or not: every curve's town name and unit and where they came from (this job, the dictionary, the town log, or the rig as it is), warnings such as a dictionary unit the rig unit cannot reach, whether the town log already exists and which curves would be added, and the newest rig rows next to what town would get. Nothing is written. Once a town log holds a curve, <em>its</em> unit wins: a later change of target unit in the job is converted to the town unit and reported, never mixed into the same column. <strong>Apply dictionary to all</strong> fills the dictionary's names and units into the rows you have not renamed, <strong>copy mapping from job…</strong> takes another job's names and units for the same rig curves, and <strong>Reset</strong> returns to the rig's own.</p>
+
+<h3>The dictionary: rig curves renamed to the company standard</h3>
+<p>Rigs call rate of penetration <code>ROP</code>, <code>ROPA</code>, <code>RPA</code> or <code>Rate of Pen</code>, in m/h or ft/h. A <strong>mnemonic dictionary</strong> maps every alias to one company mnemonic and target unit, and every job that opts in applies it on the way to town. <code>company</code> is the default; <strong>named dictionaries</strong> hold an operator's or a contractor's standard, a log picks one, every save keeps the previous version and writes the diff to the audit trail, and an alias may belong to only one mnemonic. A dictionary a job is using cannot be deleted.</p>
+
+<h3>Many rigs, one town store</h3>
+<p>Set the target well uid to <code>{uid}-{rig}</code> and a job copied from rig to rig writes <code>Noor-01-rig-12-edr</code>, <code>Noor-01-rig-15-edr</code>, never one rig over another. Saving a job is refused outright when one of its targets would write the same well and wellbore uids to the same store as another job that copies a <em>different</em> source well. Turn on <strong>follow the rig's active well</strong> and every 5 minutes the job checks the rig store's active wells; when a new wellbore starts, the job moves to it and its first time log, depth log, trajectory and mud log, restarts, and audits the move.</p>
+
+<h3>Woken by ETP</h3>
+<p>When the rig connection has an ETP 1.1 URL, the daemon keeps one WebSocket session per store (reconnecting from 5 s to 2 min when dropped), subscribes to the channels the jobs copy, and pokes the job as rows arrive. Drilled live: town was 0 s behind the rig on a 60 s poll. Without ETP, the poll interval is the lag.</p>
+
+<h2 id="operate">8. Repair, prove, govern <span class="who">data manager</span></h2>
+<h3>Repairs</h3>
+<p><em>Repair…</em> on a job's target (or <code>POST /jobs/:id/repair</code>) stops the job, acts on one target object, restarts the job and audits who asked. Three modes:</p>
+<div class="tbl"><table>
+<thead><tr><th>Mode</th><th>Logs</th><th>Surveys, mud logs, other objects</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td><code>rescan</code></td><td>Audit a window (from..to, or the gap-scan look-back) and send only the rows town is missing.</td><td>Send again now.</td><td>"I think the 14th has holes."</td></tr>
+<tr><td><code>resend</code></td><td>Send every source row in the window again as an upsert, then audit.</td><td>Same as rescan.</td><td>Town values were edited or corrupted.</td></tr>
+<tr><td><code>replace</code></td><td>Delete the town log and forget its checkpoint; the next pass recreates and refills it from the start or the backfill start.</td><td>Delete and send again (surveys, mud logs); others re-sent in place.</td><td>The town copy is wrong from the beginning.</td></tr>
+</tbody></table></div>
+<p>The reply says rows sent, gaps found and filled, and how many rows town has in the window that the rig does not. <code>DELETE /jobs/:id/checkpoints</code> forgets checkpoints without touching a store. Live: a resend of 395 rows and a ledger download were checked on the test rig.</p>
+
+<h3>Deletions are reported, not copied, unless you say so</h3>
+<p>By default a sync job never deletes anything in town. The gap scan reports rows town has that the rig does not (<code>extraOnTarget</code>) so a re-index on the rig is visible. With <strong>propagateDeletes</strong> on a target, stations removed on the rig are removed in town (1.4.1.1 partial delete) and objects this job wrote that vanished on the rig are deleted in town. Log rows are never deleted either way. Every deletion is audited.</p>
+<p><strong>Row writes.</strong> A target writes log rows over SOAP by default: one <code>UpdateInStore</code> document per batch, which every WITSML store takes. When the town connection also has an ETP URL and the store speaks ETP 1.2 with ChannelDataLoad, set <strong>Row writes</strong> to <em>ETP 1.2 ChannelDataLoad</em>: rows then stream over the ETP session with no XML per batch, and the job confirms the head from the channels' end index. Headers, parents, surveys, mud logs and repairs still go over SOAP. If ETP is not available the job says so once in its events and uses SOAP; the status shows an <em>ETP</em> pill while rows go over ETP.</p>
+
+<h3>The delivery ledger: what did we deliver on the 14th?</h3>
+<p>Every batch a job writes adds to a ledger row per day, job, target and object: row count, first and last index written that day. Gap fills and repairs count. <code>GET /delivery?jobId=&amp;from=&amp;to=</code> returns JSON; <code>&amp;format=csv</code> downloads the spreadsheet a contract manager wants. The Sync tab shows the last days with <em>Download CSV</em>. The ledger is tiny and never pruned.</p>
+
+<h3>Import a LAS file</h3>
+<p>A service company's LAS 2.0 or 3.0 file becomes a WITSML log in two clicks: in the Edit tab choose <strong>Import LAS</strong> with a wellbore selected in the tree, pick the file, <em>Preview</em> (curves, units, index kind, row count, warnings) and <em>Import</em>. Curve units are mapped from LAS spellings (M, FT/H, GAPI, G/CM3) to WITSML symbols; a depth file makes a measured-depth log, a file with ISO times in its index (or one exported by OpenWITSML with its time origin) a time log. An existing log can be extended with the file's curves and rows. The command line does the same: <code>openwitsml import-las --file run3.las --well W --wellbore WB1</code>.</p>
+
+<h3>QA/QC on a log: analyse, compare, trim, offset, splice, prune</h3>
+<p>Under a log's curves in the Inspector sits a <strong>QA/QC</strong> block. <em>Analyse</em> reads the log (or a window of it) and says, per curve, how many values and nulls there are, the longest run of nulls and where every long run starts, which curves are constant or have no unit, which hold no value anywhere, the typical step between rows and the largest gap, and whether the header is sound. <em>Compare with town copy</em> appears when a sync job carries the log: it reads the rig log and the town copy side by side (renamed curves mapped from the job) and reports curves and units that differ, rows only on one side, and values that differ beyond a tolerance. The three that change the store, <em>Trim…</em> (delete the rows outside a window), <em>Offset…</em> (move the rows in a window by seconds or depth units) and <em>Empty curves…</em> (delete curves with no value), always preview first and apply on a second click; the daemon audits each run. <em>Splice</em> (merge several logs into one, first source winning) is on the API and the command line. Every operation is also a command: <code>openwitsml analyse|compare|trim|offset|splice|prune-curves</code>; see <code>docs/OPERATIONS.md</code>.</p>
+
+<h3>Data quality: a stuck sensor is known about</h3>
+<p>Each pass checks the rows it moves, per curve: share of empty cells, longest run of one value, steps more than twenty times the typical step, repeated index values. A curve more than half null, frozen for 60 samples or spiky is listed on the job status, the dashboard tile and once in the events when the picture changes ("data quality back to normal" when it clears). <strong>Suspect data from the rig</strong> alerts after 15 minutes. Nothing is altered: the rows reach town as they are.</p>
+
+<h2 id="wits0">9. WITS0 in and out <span class="who">mud logger · MWD</span></h2>
+<p>WITS Level 0 is the plain-text feed mud-logging units and MWD systems send over a serial line or a network port. It carries numbered items, no names, no units. OpenWITSML turns it into a WITSML time log, and turns any time log back out as WITS0.</p>
+
+<figure>
+<svg viewBox="0 0 860 190" role="img" aria-label="Anatomy of a WITS0 record: two ampersands start the record; each line is a four-digit code, record number then item number, followed by the value; two exclamation marks end it. A channel table maps code 0108 to BITDEP in metres, 0110 to DMEA, 0113 to ROP, and 1203 to C1 in parts per million.">
+  <rect x="10" y="10" width="300" height="170" rx="6" class="soft-fill"/>
+  <text x="26" y="36" class="mono">&amp;&amp;</text>
+  <text x="26" y="62" class="mono">01081249.8</text>
+  <text x="26" y="88" class="mono">01101250.5</text>
+  <text x="26" y="114" class="mono">0113  18.4</text>
+  <text x="26" y="140" class="mono">1203 412</text>
+  <text x="26" y="166" class="mono">!!</text>
+  <!-- braces -->
+  <rect x="26" y="50" width="18" height="16" fill="none" stroke="var(--rig)" stroke-width="1.2"/>
+  <rect x="44" y="50" width="18" height="16" fill="none" stroke="var(--town)" stroke-width="1.2"/>
+  <text x="130" y="36" class="small">record start</text>
+  <text x="130" y="62" class="small"><tspan class="rig-text">record 01</tspan> · <tspan class="town-text">item 08</tspan> · value</text>
+  <text x="130" y="88" class="small">hole depth</text>
+  <text x="130" y="114" class="small">rate of penetration</text>
+  <text x="130" y="140" class="small">record 12, item 03: methane</text>
+  <text x="130" y="166" class="small">record end → one log row</text>
+  <!-- arrow -->
+  <line x1="320" y1="95" x2="378" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <text x="349" y="86" class="small" text-anchor="middle">channel table</text>
+  <!-- table -->
+  <rect x="390" y="10" width="460" height="170" rx="6" class="panel-fill"/>
+  <text x="406" y="34" class="bold">code</text><text x="480" y="34" class="bold">mnemonic</text><text x="600" y="34" class="bold">unit</text><text x="690" y="34" class="bold">from record</text>
+  <line x1="400" y1="42" x2="840" y2="42" stroke="var(--line)"/>
+  <text x="406" y="64" class="mono">0108</text><text x="480" y="64">BITDEP</text><text x="600" y="64">m</text><text x="690" y="64" class="small">1 · general, time</text>
+  <text x="406" y="90" class="mono">0110</text><text x="480" y="90">DMEA</text><text x="600" y="90">m</text><text x="690" y="90" class="small">1 · general, time</text>
+  <text x="406" y="116" class="mono">0113</text><text x="480" y="116">ROP</text><text x="600" y="116">m/h</text><text x="690" y="116" class="small">1 · general, time</text>
+  <text x="406" y="142" class="mono">1203</text><text x="480" y="142">C1</text><text x="600" y="142">ppm</text><text x="690" y="142" class="small">12 · chromatograph</text>
+  <text x="406" y="168" class="small">-999.25, -9999, -8888 become empty cells · records 1, 2, 8, 12 pre-defined, any other item by code</text>
+</svg>
+<figcaption>Names and units come only from the channel table, so check it item by item against the sending unit's WITS configuration. When the sender is configured for another unit than the curve should carry, put it in <em>Sender unit</em> and each value is converted on the way in. One feed can take items from several records; a mud logger usually sends 1 and 12 on one line.</figcaption>
+</figure>
+
+<h3>Feeds: WITS0 into a WITSML log</h3>
+<div class="tbl"><table>
+<thead><tr><th>Transport</th><th>Use when</th></tr></thead>
+<tbody>
+<tr><td>TCP client</td><td>The rig system serves WITS0 on a port. The most common case.</td></tr>
+<tr><td>TCP server</td><td>The sender connects to OpenWITSML. Listens on 127.0.0.1 unless <em>Listen on</em> says <code>0.0.0.0</code>; then add a firewall rule for the sender's address only.</td></tr>
+<tr><td>UDP</td><td>The sender sends datagrams. Same <em>Listen on</em> rule.</td></tr>
+<tr><td>Serial</td><td>An RS-232 cable. The editor lists the PC's COM ports; data bits, parity, stop bits and RTS/CTS are settable. 8N1 by default; older units often want 7E1.</td></tr>
+</tbody></table></div>
+<p>Each record becomes a row of a time-indexed log on the chosen store. By default the row is stamped when it arrived; a feed can instead use the record's own date and time items (<code>0105</code>/<code>0106</code>) with a stated UTC offset, for a rig clock that runs in local time. Missing well, wellbore and log are created on the store and audited.</p>
+
+<figure>
+<svg viewBox="0 0 860 170" role="img" aria-label="Rows from the WITS0 sender go first into a spool in the state database, then leave it in batches only after the store accepts them. When the store is down the spool fills, capped at two million rows, and drains in order when the store returns.">
+  <rect x="10" y="50" width="150" height="60" rx="6" class="panel-fill"/>
+  <text x="85" y="76" text-anchor="middle" class="bold">WITS0 sender</text>
+  <text x="85" y="94" text-anchor="middle" class="small">1 record / s</text>
+  <line x1="160" y1="80" x2="228" y2="80" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <text x="194" y="72" text-anchor="middle" class="small">decode</text>
+  <rect x="230" y="40" width="240" height="80" rx="6" class="soft-fill"/>
+  <text x="350" y="64" text-anchor="middle" class="bold">Spool · SQLite · survives restart</text>
+  <g>
+    <rect x="248" y="78" width="14" height="24" class="rig-fill"/><rect x="266" y="78" width="14" height="24" class="rig-fill"/><rect x="284" y="78" width="14" height="24" class="rig-fill"/><rect x="302" y="78" width="14" height="24" class="rig-fill"/>
+    <rect x="320" y="78" width="14" height="24" fill="none" stroke="var(--line)"/><rect x="338" y="78" width="14" height="24" fill="none" stroke="var(--line)"/><rect x="356" y="78" width="14" height="24" fill="none" stroke="var(--line)"/>
+  </g>
+  <text x="400" y="95" class="small">cap 2,000,000 rows</text>
+  <text x="400" y="110" class="small">≈ 23 days at 1 Hz</text>
+  <line x1="470" y1="80" x2="558" y2="80" stroke="var(--rig)" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <text x="514" y="72" text-anchor="middle" class="small">batch ≤ GetCap</text>
+  <text x="514" y="100" text-anchor="middle" class="small">row leaves only</text>
+  <text x="514" y="114" text-anchor="middle" class="small">after store accepts</text>
+  <rect x="560" y="50" width="130" height="60" rx="6" class="rig-fill"/>
+  <text x="625" y="76" text-anchor="middle" class="bold">WITSML store</text>
+  <text x="625" y="94" text-anchor="middle" class="small">time log, one row / record</text>
+  <line x1="690" y1="80" x2="758" y2="80" stroke="var(--town)" stroke-width="1.5" marker-end="url(#ar4)" stroke-dasharray="6 4"/>
+  <text x="724" y="72" text-anchor="middle" class="small">sync job</text>
+  <rect x="760" y="50" width="90" height="60" rx="6" class="town-fill"/>
+  <text x="805" y="84" text-anchor="middle" class="bold">Town</text>
+  <text x="430" y="150" text-anchor="middle" class="small">Drilled: link cut 20 s during an 89-record run → 39 rows waited in the spool, written within seconds of the link returning; 89 rows, no gaps.</text>
+</svg>
+<figcaption>Store-and-forward: nothing is lost when the store is unreachable, and once the rows are in a WITSML store the sync engine carries them to town like any other log.</figcaption>
+</figure>
+
+<h3>Outputs: a WITSML log back out as WITS0</h3>
+<p>An output follows a time log (every 2 s by default) and sends each new row as a WITS0 record built from a mnemonic-to-code table, for example <code>DMEA → 0110</code>, optionally with UTC date and time items. It starts at the log's current end and does not replay history. Transports: TCP server (every receiver gets the stream), TCP client (reconnects), UDP, serial. Use it to feed a third-party display or a unit that only speaks WITS0 from a town store.</p>
+<pre><code>node tools/wits-sim.mjs                     # simulator: TCP server on :7400, one record 1 per second
+node tools/wits-sim.mjs --connect host:7400 # or connect to a feed that listens
+node tools/wits-sim.mjs --udp host:7400     # or send UDP</code></pre>
+
+<h2 id="alerts">10. Watch and alert <span class="who">company man · town · NOC</span></h2>
+<h3>The dashboard</h3>
+<p>The screen the app opens on. One group per rig with a rollup pill (<span class="pill ok">ok</span> <span class="pill warn">behind</span> <span class="pill bad">problem</span> <span class="pill off">stopped</span>), a filter box for rig, well, job or feed name, then one tile per sync job and per WITS0 feed:</p>
+<ul>
+  <li><strong>Job tile:</strong> running or stopped and phase; source well and wellbore by <em>name</em>; last pass and, while failing, the next attempt; per target how far the time and depth logs trail the rig, rows written, when surveys and mud logs last synced, gaps filled, and the last error prefixed <em>Rig store:</em> or <em>Town store:</em> so you know which side to call.</li>
+  <li><strong>Feed tile:</strong> <em>receiving</em>, <em>silent</em> (nothing for 2 min), <em>waiting for data</em> (never received), <em>store unreachable</em> or <em>stopped</em>; last record, rows written, rows waiting in the spool.</li>
+  <li><strong>Open alerts</strong> across the top, each with <em>acknowledge 1 h</em>; the latest warnings and errors from every job and feed; the state database's size and spool depth.</li>
+</ul>
+<p>Lag colours: green up to date, amber past 30 s behind, red past the alert limit.</p>
+
+<h3>Alert rules</h3>
+<div class="tbl"><table>
+<thead><tr><th>Alert</th><th>Fires when</th><th>Default wait</th></tr></thead>
+<tbody>
+<tr><td>Sync job failing</td><td>a target is in error (link down, store refusing writes)</td><td>2 min</td></tr>
+<tr><td>Town behind the rig</td><td>a time log trails the source by more than the limit (5 min)</td><td>5 min</td></tr>
+<tr><td>Town depth log behind the rig</td><td>a depth log trails by more than the limit (50 index units)</td><td>10 min</td></tr>
+<tr><td>Sync job not completing</td><td>a running job has not finished a pass</td><td>10 min</td></tr>
+<tr><td>Suspect data from the rig</td><td>a curve stays frozen or dead</td><td>15 min</td></tr>
+<tr><td>WITS0 feed silent</td><td>a running feed has received no record</td><td>2 min</td></tr>
+<tr><td>WITS0 feed cannot write</td><td>the store refuses and rows are waiting in the spool</td><td>5 min</td></tr>
+</tbody></table></div>
+
+<figure>
+<svg viewBox="0 0 860 150" role="img" aria-label="Alert lifecycle on a timeline: the condition starts; nothing is sent during the wait so a one-poll blip stays quiet; at the end of the wait an OPEN message goes to the routed channels; reminders follow every 60 minutes; an acknowledge on the dashboard silences reminders for an hour; when the condition clears one RESOLVED message is sent.">
+  <line x1="30" y1="70" x2="830" y2="70" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <circle cx="80" cy="70" r="6" class="bad"/>
+  <text x="80" y="50" text-anchor="middle" class="small">condition starts</text>
+  <rect x="80" y="64" width="110" height="12" fill="var(--warn)" fill-opacity=".35"/>
+  <text x="135" y="95" text-anchor="middle" class="small">wait (2 min) · a blip stays quiet</text>
+  <circle cx="190" cy="70" r="7" class="bad"/>
+  <text x="190" y="50" text-anchor="middle" class="bold">OPEN → channels</text>
+  <circle cx="340" cy="70" r="5" class="warn"/>
+  <text x="340" y="50" text-anchor="middle" class="small">reminder +60 min</text>
+  <circle cx="490" cy="70" r="5" class="warn"/>
+  <text x="490" y="50" text-anchor="middle" class="small">reminder</text>
+  <rect x="520" y="64" width="150" height="12" fill="var(--ok)" fill-opacity=".3"/>
+  <circle cx="520" cy="70" r="6" class="ok"/>
+  <text x="595" y="95" text-anchor="middle" class="small">acknowledged 1 h · reminders silenced · audited</text>
+  <text x="520" y="50" text-anchor="middle" class="small">ack on dashboard</text>
+  <circle cx="740" cy="70" r="7" class="ok"/>
+  <text x="740" y="50" text-anchor="middle" class="bold">RESOLVED</text>
+  <text x="740" y="95" text-anchor="middle" class="small">condition cleared</text>
+  <text x="430" y="135" text-anchor="middle" class="small">checked every 30 s · routed per job or feed ("Who hears about what") · every message also kept in the event store</text>
+</svg>
+<figcaption>Channels are a JSON webhook (Teams, Slack, Google Chat show the <code>text</code> field) or SMTP email. <em>Send test</em> in Alert settings checks delivery at once.</figcaption>
+</figure>
+
+<h3>Monitoring from a NOC</h3>
+<p><code>GET /metrics</code> serves Prometheus text: per job running, failed passes in a row, back-off and age of last pass; per target error, time lag, depth lag, rows written, gaps filled; per feed records, spool depth, age of last record; open alerts by rule; quality issues; state size. Names start with <code>openwitsml_</code>. Point Prometheus or Grafana Agent at it and the rig fleet appears beside everything else you watch.</p>
+
+<h2 id="edit">11. Edit a store safely <span class="who">editor</span></h2>
+<p>Sometimes the data in a store is wrong: a well name, a unit, a missing station. The Edit tab and the CLI change objects the way a careful engineer would, with checks before and after.</p>
+<ol class="steps">
+  <li><div><strong>Pre-flight.</strong> The edited XML is validated against the store's version and its GetCap limits before anything is sent, so a store that refuses partial updates or long names says so on your screen, not in a SOAP fault.</div></li>
+  <li><div><strong>Minimal diff.</strong> <code>diff</code> computes the smallest UpdateInStore that produces your edit, including partial deletes of removed elements, and shows it. Nothing else in the object is touched.</div></li>
+  <li><div><strong>Apply and read back.</strong> The update is sent and the object read again to confirm the store did what it said. The write is audited with your user name.</div></li>
+  <li><div><strong>Templates and guarded delete.</strong> New objects start from a template for the store's version; delete asks twice and is audited.</div></li>
+  <li><div><strong>Copy between stores.</strong> Copy a well, or chosen objects, to another connection. Logs go through the sync engine so they get batching, verification and the dictionary; <code>--dry-run</code> shows the plan first.</div></li>
+</ol>
+
+<h2 id="cli">12. Command line and library <span class="who">developer · scripts</span></h2>
+<p>The <code>openwitsml</code> command talks to stores directly with the credentials you give it, outside the daemon's sign-in, which makes it right for scripts and cron. Its writes are still audited under the Windows account.</p>
+<pre><code>export WITSML_URL=https://host/witsml/store.asmx WITSML_USER=me WITSML_PASS=secret
+openwitsml connect                              # GetVersion → GetCap, prints version and limits
+openwitsml cap                                  # the store's capabilities
+openwitsml wells --active
+openwitsml wellbores --well W1
+openwitsml logs --well W1 --wellbore B1
+openwitsml log  --well W1 --wellbore B1 --uid TIME            # header and curves
+openwitsml data --well W1 --wellbore B1 --uid TIME \
+  --start 2026-10-24T00:00:00Z --mnemonics ROP,WOB --csv      # or --las
+openwitsml objects --type trajectory --well W1 --wellbore B1  # id-only listing of any type
+openwitsml query --type well --file q.xml --options "returnElements=all"   # raw GetFromStore
+openwitsml template --type log --uid L1 --name "Time log" --well W1 --wellbore B1 --index time
+openwitsml diff --type log --file edited.xml [--apply]        # minimal update, shown first
+openwitsml add | update | delete --type log --file x.xml [--dry-run] [--force]   # pre-flighted
+openwitsml copy --well W1 --to-url https://town/store.svc --types log,trajectory --dry-run
+openwitsml sync --config job.json [--once]                    # a sync job headless; --once catches up and exits
+# every command takes --url --user --pass, or WITSML_URL/USER/PASS; add --trace to see the SOAP</code></pre>
+
+<h3>As a library</h3>
+<p><code>@openwitsml/core</code> is the WITSML client: the seven WMLS operations, version negotiation, typed parsers for well, wellbore, log with multi-block data, trajectory with QC, mud log with shows and gas, and any object by id, plus the unit engine and version conversion. The default transport works in browsers and Node; <code>@openwitsml/core/node</code> adds proxies, company CAs and insecure TLS. <code>@openwitsml/sync-engine</code>, <code>@openwitsml/wits</code>, <code>@openwitsml/etp</code>, <code>@openwitsml/export</code> and <code>@openwitsml/log-viewer</code> are the same packages the daemon and screen use.</p>
+<pre><code>import { WitsmlClient } from '@openwitsml/core';
+
+const store = new WitsmlClient({ url, username, password });
+const { version, capabilities } = await store.connect();        // GetVersion → GetCap
+const wells = await store.getWells({ activeOnly: true });
+const { log } = await store.getLogData({
+  uidWell, uidWellbore, uid, startDateTimeIndex: '2026-10-24T00:00:00Z',
+});
+for (const block of log!.data) console.log(block.mnemonics, block.rows.length);</code></pre>
+<p>The daemon's HTTP API (<a href="#reference">chapter 17</a>) is the integration surface for anything that should go through sign-in, roles and the audit trail.</p>
+
+<h2 id="security">13. Sign-in, roles and secrets <span class="who">IT · admin</span></h2>
+<p>The daemon enforces every rule; the screen only reflects them. A refused request answers 403 naming the role it needed and is recorded as <code>auth.denied</code>.</p>
+<div class="tbl"><table>
+<thead><tr><th>Role</th><th>Can</th></tr></thead>
+<tbody>
+<tr><td><strong>viewer</strong></td><td>browse stores, view logs, surveys and mud logs, export, see jobs, feeds, the dashboard, <code>/metrics</code> and the audit trail; run read queries</td></tr>
+<tr><td><strong>operator</strong></td><td>plus start, stop and run-once sync jobs, feeds and outputs; acknowledge alerts; send test alerts</td></tr>
+<tr><td><strong>editor</strong></td><td>plus write to stores (edit, add, delete), copy wells, create and change jobs, feeds, outputs and dictionaries, run repairs</td></tr>
+<tr><td><strong>admin</strong></td><td>plus store connections, alert settings (reading them too: they hold webhook URLs and SMTP details) and users</td></tr>
+</tbody></table></div>
+<ul>
+  <li><strong>Sessions</strong> are random tokens held only in the daemon's memory, expiring after 12 h unused; a restart signs everyone out. The screen keeps its token in local storage, protected by a Content-Security-Policy that allows code and requests from the daemon's own origin only.</li>
+  <li><strong>Brute force.</strong> Five failures for one user name from one address pause that pair for 30 s; an address with 30 failures in 15 minutes is refused for the rest of the window. Every attempt is audited.</li>
+  <li><strong>Secrets at rest.</strong> Store passwords, SMTP passwords and webhook URLs (a Teams webhook lets anyone post as you) are sealed with a DPAPI-protected key. The API never returns them; the screen shows only that one is saved and the webhook's host.</li>
+  <li><strong>Not open to the world.</strong> The daemon binds to 127.0.0.1. CORS answers only its own screen, local dev servers and the desktop shell (<code>OPENWITSML_CORS_ORIGINS</code> adds more). WITS0 listeners bind 127.0.0.1 unless a feed says otherwise. Before exposing it with <code>OPENWITSML_HOST</code>, put HTTPS in front and create an admin; until one exists other machines get 403 anyway.</li>
+  <li><strong>The last admin</strong> cannot be demoted, disabled or deleted. Disabling a user or resetting a password ends their sessions at once.</li>
+</ul>
+
+<h2 id="network">14. Rig networks <span class="who">rig data engineer · IT</span></h2>
+<p>Rig networks have a proxy, a company root certificate, or both. Every store and ETP call from the daemon honours them:</p>
+<dl class="kv">
+  <dt>OPENWITSML_PROXY, HTTPS_PROXY, HTTP_PROXY, NO_PROXY</dt><dd>HTTP proxy for SOAP and the ETP WebSocket. Drilled through a local proxy. NTLM and PAC files are not spoken; use a plain or Basic proxy or a local forwarder.</dd>
+  <dt>OPENWITSML_CA_FILE</dt><dd>A PEM bundle with the company CA, trusted in addition to the system roots, for SOAP and ETP.</dd>
+  <dt>insecureTls (per connection)</dt><dd>Last resort for a store with a self-signed certificate. Applies to ETP as well.</dd>
+  <dt>OPENWITSML_PORT, OPENWITSML_HOST</dt><dd>Daemon port (7391) and bind address (127.0.0.1). The shell reads the port too.</dd>
+  <dt>OPENWITSML_SPOOL_MAX_ROWS, OPENWITSML_AUDIT_DAYS</dt><dd>Spool cap per feed (2,000,000) and audit retention. Events are pruned at 30 days; the delivery ledger never.</dd>
+</dl>
+<p>Firewall: outbound to the rig and town stores only. Inbound rules are needed only for WITS0 TCP-server or UDP feeds that listen on <code>0.0.0.0</code>, and then for the sender's address alone.</p>
+
+<h2 id="packaging">15. Installers and updates <span class="who">IT · rig</span></h2>
+<p>The desktop app is a small Tauri 2 shell: a Start-menu entry, a window, a tray icon. It bundles the Node runtime, the daemon as one file, the serial driver and the screen. If the shell crashes, the daemon notices its stdin closed and stops itself, so no orphan holds the port. <em>Quit (stops syncing)</em> in the tray gives the daemon up to 10 s to finish the batch it is writing. The daemon log is appended across starts and rotated at 10 MB.</p>
+<p>Data lives in <code>%APPDATA%\openwitsml</code> (connections, sealed passwords, jobs, checkpoints, audit, spool, ledger). Uninstalling does not delete it.</p>
+
+<h3>Signed auto-update</h3>
+<figure>
+<svg viewBox="0 0 860 200" role="img" aria-label="Release flow: the release key signs both installers and a latest.json feed is published to GitHub or a company server; the installed app checks the feed every twelve hours, verifies the installer's signature against the public key built into the app and verifies that the signed version matches the announced version, then installs and restarts; sync resumes from checkpoints.">
+  <rect x="10" y="60" width="150" height="70" rx="6" class="panel-fill"/>
+  <text x="85" y="86" text-anchor="middle" class="bold">Release PC</text>
+  <text x="85" y="104" text-anchor="middle" class="small">pnpm release:desktop</text>
+  <text x="85" y="120" text-anchor="middle" class="small">signs with release key</text>
+  <line x1="160" y1="95" x2="228" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <text x="194" y="87" text-anchor="middle" class="small">upload</text>
+  <rect x="230" y="60" width="170" height="70" rx="6" class="soft-fill"/>
+  <text x="315" y="84" text-anchor="middle" class="bold">Update feed</text>
+  <text x="315" y="102" text-anchor="middle" class="small">latest.json + installers + .sig</text>
+  <text x="315" y="118" text-anchor="middle" class="small">GitHub release or company HTTP</text>
+  <line x1="400" y1="95" x2="468" y2="95" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <text x="434" y="87" text-anchor="middle" class="small">every 12 h</text>
+  <rect x="470" y="40" width="200" height="110" rx="6" class="panel-fill" stroke-width="1.5"/>
+  <text x="570" y="64" text-anchor="middle" class="bold">Installed app checks</text>
+  <text x="486" y="88" class="small">✔ signature matches built-in public key</text>
+  <text x="486" y="106" class="small">✔ signed version = announced version</text>
+  <text x="486" y="124" class="small">✘ else refuse, keep running old version</text>
+  <text x="486" y="142" class="small">mode: ask · auto · off</text>
+  <line x1="670" y1="95" x2="738" y2="95" stroke="var(--ok)" stroke-width="1.5" marker-end="url(#ar4)"/>
+  <text x="704" y="87" text-anchor="middle" class="small">install</text>
+  <rect x="740" y="60" width="110" height="70" rx="6" class="rig-fill"/>
+  <text x="795" y="86" text-anchor="middle" class="bold">Restart</text>
+  <text x="795" y="104" text-anchor="middle" class="small">jobs resume from</text>
+  <text x="795" y="120" text-anchor="middle" class="small">their checkpoints</text>
+  <text x="430" y="185" text-anchor="middle" class="small">Drilled: 0.1.0 → 0.1.1 unattended in auto mode; a relabelled old build and a substituted installer were both refused with the exact reason.</text>
+</svg>
+<figcaption>Because the installer signature and the version are both checked, a plain HTTP feed on a rig file server is allowed: someone on the network could withhold updates but could not install anything.</figcaption>
+</figure>
+<p>Settings per PC live in <code>%APPDATA%\openwitsml\update.json</code>: <code>{ "mode": "ask", "url": "https://files.example.com/openwitsml/latest.json" }</code>. Leave out <code>url</code> to follow the latest GitHub release once the repository is public. The release key is <code>%USERPROFILE%\.openwitsml-release\updater.key</code>, not in the repository; if it is lost every installed app refuses all future updates, so back it up.</p>
+<div class="note">Not done yet: Windows code signing of the installers (needs a bought certificate; this is separate from the update signature above), and registering the Windows service from the installer, which stays a deliberate admin step.</div>
+
+<h2 id="simulate">16. Try it without a rig <span class="who">evaluator · trainer · developer</span></h2>
+<p>Everything in this guide can be exercised on one laptop. Three simulators ship in <code>tools/</code>; none needs a vendor system, a licence or Docker.</p>
+<p>No command line? Two helper programs with their own installers do the same from a window: <strong>OpenWITSML Practice Store</strong> installs and runs a local PDS WITSMLstudio Store (install, start, stop, a second store to play town, sample wells), and <strong>OpenWITSML Rig Simulator</strong> runs the rig model and the WITS0 feed below with their settings on a form and the rig's live values on screen. See <code>docs/LAB.md</code>.</p>
+<div class="tbl"><table>
+<tr><th>Simulator</th><th>What it imitates</th><th>Start it</th></tr>
+<tr><td><code>etp12-sim.mjs</code></td><td>A rig's EDR: a drilling rig model (stands, connections, pumps, formations, lagged gas) streamed over <strong>ETP 1.2</strong>, and optionally written row by row into a WITSML store, exactly as an EDR does.</td><td><code>node tools/etp12-sim.mjs</code></td></tr>
+<tr><td><code>etp12-sim.mjs --from-url</code></td><td>The same, replaying a real log from any WITSML store, re-stamped to now.</td><td><code>node tools/etp12-sim.mjs --from-url http://host/store.svc --well W --wellbore B --log L</code></td></tr>
+<tr><td><code>wits-sim.mjs</code></td><td>A mud-logging unit sending WITS0 record 1 over TCP, UDP or a serial port (<a href="#wits0">chapter 9</a>).</td><td><code>node tools/wits-sim.mjs</code></td></tr>
+</table></div>
+
+<h3>A rig on your laptop</h3>
+<p>The screen's tree comes from a WITSML store, so the most realistic set-up is the simulator writing into a store while it streams over ETP. Any WITSML 1.4.1.1 store will do; the free PDS WITSMLstudio Store is set up by <code>docs/TEST-SERVER.md</code> (one PowerShell script, about ten minutes).</p>
+<pre><code>pnpm install &amp;&amp; pnpm build                     # once
+node tools/etp12-sim.mjs --to-url http://localhost:8085/WitsmlStore.svc --to-user me --to-pass secret
+                                                # the rig: ETP 1.2 on ws://127.0.0.1:7412/, log Noor-SIM-1 / Noor-SIM-1-WB1 / TIME-SIM in the store
+pnpm dev:daemon                                 # in a second terminal
+pnpm dev:desktop                                # in a third; open http://localhost:5173</code></pre>
+<ol>
+<li>On the screen, <strong>+ Add</strong> a store: WITSML URL <code>http://localhost:8085/WitsmlStore.svc</code> with any username and password, and ETP URL <code>ws://127.0.0.1:7412/</code>. Leave the ETP version on <em>Auto</em>; the daemon reads the simulator's well-known document and picks 1.2. Leave <strong>ETP sign-in</strong> on the store's username and password; a cloud store that wants a token instead takes a fixed Bearer token or OAuth 2.0 client credentials (token endpoint URL, client id, client secret, scope) here, and the daemon fetches and renews the token itself.</li>
+<li>Pick the connection, open <strong>Noor-SIM-1</strong> → <strong>Noor-SIM-1-WB1</strong> → log <strong>TIME-SIM</strong> (marked <em>growing</em>), switch to the <strong>Inspector</strong> tab and tick <strong>Follow live</strong>. The label becomes <em>Follow live (ETP push)</em> and the row count climbs by one a second with no polling.</li>
+<li>Switch between <strong>Tracks</strong> and <strong>Table</strong>. The daemon log says <code>ETP 1.2 session open to ws://127.0.0.1:7412/ (OpenWITSML ETP 1.2 rig simulator, gzip)</code>.</li>
+</ol>
+<p>What you are watching is a rig model, not noise. Nineteen curves (DMEA, DBTM, BPOS, HKLD, WOB, RPM, TQA, ROP, SPPA, TFLO, MFOA, SPM1, SPM2, MWIN, MWOUT, ECD, TVA, GASA, MTOA) come from one state machine. It drills a 28.5 m stand with the block descending, the hookload equal to the string weight minus the weight on bit, torque and standpipe pressure following depth and flow. At the end of the stand it stops rotating, picks up, shuts the pumps down, sets the slips (hookload drops to the block weight, block position runs up to the next stand), then pumps up, lowers and drills on. Formations change every 12 m: a harder layer lowers the rate of penetration and raises the weight on bit, a sandy streak drills fast and carries gas, and the gas shows up at surface minutes later, after a lag that grows with depth, with a connection-gas peak after every pump restart. The first connection comes about ten minutes in; thirty minutes of history are already in the store when it starts, so the tracks are full at once.</p>
+<div class="note">Useful switches: <code>--rows 3600</code> for an hour of history, <code>--start-depth 1200</code>, <code>--seed 7</code> for a different formation, <code>--interval 2</code> for slower rows, <code>--well RIG-42 --wellbore RIG-42-WB1 --log TIME</code> for your own names, <code>--user --pass</code> to demand Basic auth on the ETP socket, and <code>--to-batch 5</code> for how often rows are written to the store. Stop it with Ctrl+C; start it again and it carries on after the log's last row.</div>
+
+<h3>Then do what a rig does with it</h3>
+<ul>
+<li><strong>Replicate it to town.</strong> Create a sync job (<a href="#sync">chapter 7</a>) from this connection to a second well in the same or another store. Because the source has an ETP URL, each push starts a pass at once: town stays seconds behind the rig instead of a poll interval.</li>
+<li><strong>Watch it.</strong> Add an alert rule on the job (<a href="#alerts">chapter 10</a>), then stop the simulator with Ctrl+C and watch the alert open, and clear when you start it again.</li>
+<li><strong>Break the link.</strong> Kill the simulator while Follow live is on: the daemon reconnects after 5 s, 10 s, 20 s and re-subscribes; polling keeps the screen moving in the meantime.</li>
+<li><strong>Drill a real well again.</strong> <code>--from-url</code> replays any log a store already holds, half as history and half as live pushes, re-stamped to now so it looks current.</li>
+</ul>
+
+<h3>Without any store</h3>
+<p>The screen needs no SOAP store either. Start the simulator with <code>--uris witsml21</code>, add a connection with only the ETP URL <code>ws://127.0.0.1:7412/</code> (leave the WITSML URL empty) and the Inspector shows an <strong>ETP objects</strong> tree: Discovery from the top level down, each object opened parsed or as its document, and a channel set followed live. A store with both URLs gets a <strong>WITSML</strong> / <strong>ETP objects</strong> switch above the tree.</p>
+<p>The command-line probe shows the same stream as text: capabilities, session, Discovery walk, the channels, and twenty seconds of pushed values.</p>
+<pre><code>node tools/etp12-sim.mjs
+node tools/etp12-probe.mjs --url ws://127.0.0.1:7412/ --log "eml:///witsml14.well(Noor-SIM-1)/witsml14.wellbore(Noor-SIM-1-WB1)/witsml14.log(TIME-SIM)" --seconds 20</code></pre>
+
+<h3>Prove it with somebody else's client</h3>
+<p>OpenWITSML's ETP 1.2 client and store are tested against each other, which proves consistency, not conformance. Two independent ETP 1.2 clients, neither sharing a line of code with this project, are driven against the simulator by the scripts in <code>tools/interop/</code>: <strong>fetpapi</strong> (C++, the Avro C++ library) and <strong>pyetp</strong> (Python). Both need Python 3.11 or newer.</p>
+<pre><code>pip install fetpapi pyetp
+node tools/etp12-sim.mjs                                       # WITSML 1.4 hierarchy and 2.1 objects by uuid
+python tools/interop/fetpapi_probe.py ws://127.0.0.1:7412/ "eml:///witsml14.well(Noor-SIM-1)/witsml14.wellbore(Noor-SIM-1-WB1)/witsml14.log(TIME-SIM)"
+
+node tools/etp12-sim.mjs --port 7415 --uris witsml21           # pyetp accepts only uuid-style URIs
+python tools/interop/pyetp_probe.py ws://127.0.0.1:7415/ "&lt;the ChannelSet URI the simulator prints&gt;"</code></pre>
+<p>Each script prints JSON: session time, negotiated protocols and compression, the dataspace, the well with its target count, a three-level Discovery walk with the channels it found, the well and log fetched with GetDataObjects, a deliberately missing URI reported as ENOT_FOUND beside the results, and a clean close. pyetp is a store-and-discovery client, so it does not stream channel data; its own validators also reject WITSML 1.4 hierarchical URIs and object families outside OSDU's list, which is why it gets the <code>--uris witsml21</code> store. fetpapi reads both forms. Running them found one real defect in the store (OpenSession echoed its whole object catalogue instead of the types both sides listed), which is the kind of thing this test exists for.</p>
+<div class="note">What this does not prove: behaviour against a vendor's ETP 1.2 store. <code>tools/etp12-probe.mjs</code> is the tool to point at one when you have it.</div>
+
+<h2 id="reference">17. Reference</h2>
+<h3>Daemon API, by area</h3>
+<div class="tbl"><table>
+<thead><tr><th>Area</th><th>Routes</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td>Health, metrics</td><td><code>GET /health</code> · <code>GET /metrics</code></td><td>none · viewer</td></tr>
+<tr><td>Sign-in, users</td><td><code>GET /auth/status</code> · <code>POST /auth/setup|login|logout|password</code> · <code>GET /auth/me</code> · <code>GET|POST /users</code> · <code>PUT|DELETE /users/:id</code></td><td>admin for users</td></tr>
+<tr><td>Connections</td><td><code>GET|POST /connections</code> · <code>PUT|DELETE /connections/:id</code> · <code>POST /connections/:id/test</code></td><td>admin</td></tr>
+<tr><td>Browse</td><td><code>/connections/:id/wells[/:uidWell/wellbores[/:uidWellbore/logs|objects/:type|trajectories/:uid|mudlogs/:uid]]</code> · <code>/xml/:type</code> · <code>POST /query</code> · <code>/etp/log</code> for follow live · <code>/explain/:code</code></td><td>viewer</td></tr>
+<tr><td>Edit</td><td><code>POST /connections/:id/store/add|update|delete</code> · <code>POST /copy</code></td><td>editor</td></tr>
+<tr><td>Sync</td><td><code>GET|POST /jobs</code> · <code>PUT|DELETE /jobs/:id</code> · <code>start|stop|run-once|follow|repair</code> · <code>GET /jobs/:id/status|events|checkpoints</code> · <code>POST /copy</code> · <code>DELETE /jobs/:id/checkpoints</code> · <code>GET /delivery[?format=csv]</code> · <code>/dictionaries[/:id]</code></td><td>editor to change, operator to run</td></tr>
+<tr><td>WITS0</td><td><code>GET /wits/records</code> · <code>GET /wits/serial-ports</code> · <code>/wits/feeds</code> · <code>/wits/outputs</code> · <code>start|stop</code></td><td>editor to change, operator to run</td></tr>
+<tr><td>Alerts</td><td><code>GET /alerts</code> · <code>POST /alerts/:key/ack</code> · <code>GET|PUT /alerts/settings</code> · <code>POST /alerts/test</code></td><td>operator · admin for settings</td></tr>
+<tr><td>Audit, events, state</td><td><code>GET /audit</code> · <code>GET /events?jobId=</code> · <code>GET /state/usage</code></td><td>viewer</td></tr>
+</tbody></table></div>
+<p>The full table with parameters is in <code>docs/ARCHITECTURE.md</code>.</p>
+
+<h3>Where the documentation lives</h3>
+<div class="tbl"><table>
+<thead><tr><th>Doc</th><th>Covers</th></tr></thead>
+<tbody>
+<tr><td><code>README.md</code>, <code>docs/ARCHITECTURE.md</code></td><td>Overview, packages, roadmap, API table, testing, packaging</td></tr>
+<tr><td><code>docs/INSTALLER.md</code>, <code>docs/SERVICE.md</code>, <code>docs/LINUX.md</code></td><td>Windows app and installers, the service, Docker and systemd</td></tr>
+<tr><td><code>docs/OPERATIONS.md</code>, <code>packages/sync-engine/README.md</code></td><td>Repairs, naming, deletions, ledger, dictionaries, quality; the engine itself</td></tr>
+<tr><td><code>docs/WITS.md</code>, <code>docs/ETP.md</code></td><td>WITS0 feeds and outputs; ETP 1.1 push</td></tr>
+<tr><td><code>docs/ALERTS.md</code>, <code>docs/SECURITY.md</code>, <code>docs/NETWORK.md</code></td><td>Dashboard, alerts, metrics; sign-in and roles; proxies and CAs</td></tr>
+<tr><td><code>docs/SURVEYS.md</code>, <code>docs/EDITING.md</code>, <code>docs/UNITS.md</code>, <code>docs/VERSIONS.md</code></td><td>3D and anti-collision, QC; store editing; the unit engine; 1.3.1.1 ↔ 1.4.1.1</td></tr>
+<tr><td><code>docs/STATE.md</code>, <code>docs/PERFORMANCE.md</code>, <code>docs/TEST-SERVER.md</code></td><td>SQLite state and audit; load test results; a local PDS store</td></tr>
+<tr><td><code>CHANGELOG.md</code></td><td>Changes by version</td></tr>
+</tbody></table></div>
+
+<h3>Numbers worth knowing</h3>
+<div class="tbl"><table>
+<tbody>
+<tr><td>Daemon port</td><td>127.0.0.1:7391</td></tr>
+<tr><td>Sync tick and gap scan</td><td>5 s default · gap scan every 15 min over the look-back window</td></tr>
+<tr><td>Back-off</td><td>4 s doubling to 5 min, with jitter</td></tr>
+<tr><td>Write batch</td><td>≤ target GetCap, min 50 rows, halves on a transport error, doubles back after 5 clean passes</td></tr>
+<tr><td>Load test</td><td>one day of 1-second data, 12 curves: 15,000 rows/s written, 7,000 rows/s synced</td></tr>
+<tr><td>Spool cap</td><td>2,000,000 rows per feed, about 23 days at 1 Hz</td></tr>
+<tr><td>Sessions</td><td>12 h unused · five failures pause 30 s · 30 per address in 15 min refused</td></tr>
+<tr><td>Installer</td><td>about 25 MB download, about 100 MB installed, no admin</td></tr>
+<tr><td>Tests</td><td>191 passing, on Ubuntu and Windows with Node 22 and 24 in CI</td></tr>
+</tbody></table></div>
+
+<h2 id="glossary">18. Glossary</h2>
+<dl class="kv">
+  <dt>WITSML</dt><dd>Wellsite Information Transfer Standard Markup Language, the Energistics XML standard for drilling data. Versions 1.3.1.1 and 1.4.1.1 are served over SOAP by a <em>store</em>.</dd>
+  <dt>WMLS operations</dt><dd>The seven SOAP calls: GetVersion, GetCap, GetBaseMsg, GetFromStore, AddToStore, UpdateInStore, DeleteFromStore.</dd>
+  <dt>GetCap</dt><dd>The store's capabilities: version, supported objects and functions, and limits such as maximum rows per reply or per write. OpenWITSML sizes batches and pages from it.</dd>
+  <dt>uid</dt><dd>The unique id of a well, wellbore or object inside one store. Town copies get their own uids, by template, so rigs never collide.</dd>
+  <dt>Mnemonic</dt><dd>The short name of a curve (ROP, WOB, DMEA). Rigs disagree; the dictionary makes them agree in town.</dd>
+  <dt>Time log, depth log</dt><dd>A log indexed by time (drilling parameters) or by depth (MWD, mud log curves). Both increasing and decreasing depth logs are handled.</dd>
+  <dt>WITS0</dt><dd>WITS Level 0, the plain-text numbered-item feed older rig systems and mud-logging units speak.</dd>
+  <dt>ETP</dt><dd>Energistics Transfer Protocol, WebSocket plus Avro. 1.1 is used today for push; 1.2 is on the roadmap with WITSML 2.0.</dd>
+  <dt>Checkpoint</dt><dd>The last index a sync job confirmed on a target. A pass resumes from the target's own end index, so a checkpoint is only a shortcut.</dd>
+  <dt>Gap scan</dt><dd>A periodic comparison of the index sets on both sides over a window, which refills missing rows and reports extra ones in town.</dd>
+  <dt>Spool</dt><dd>The store-and-forward queue WITS0 rows wait in while the store is unreachable.</dd>
+  <dt>Delivery ledger</dt><dd>Rows delivered per day, job, target and object, with first and last index. The contractual record.</dd>
+  <dt>PDS WITSMLstudio</dt><dd>The open-source reference WITSML store OpenWITSML is drilled against locally. Other vendors' stores are not yet tested; a login is needed for that.</dd>
+</dl>
+
+<p class="foot">OpenWITSML 0.2.0 · Apache-2.0 · Not affiliated with Energistics or any WITSML, EDR or data-store vendor. "WITSML" is a trademark of Energistics. This guide describes the build as of 13 November 2026; the authoritative text is the docs folder in the repository.</p>
+
+</main>
+</div>
+</div>
+
+</body>
+</html>

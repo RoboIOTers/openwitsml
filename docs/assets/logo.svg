@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect x="32" y="32" width="960" height="960" rx="200" fill="#12355b"/>
+  <!-- derrick -->
+  <path d="M512 150 L352 760 M512 150 L672 760 M400 580 L624 580 M430 460 L594 460 M458 350 L566 350 M400 580 L594 460 M430 460 L566 350"
+        stroke="#f2f5f8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="300" y="760" width="424" height="44" rx="14" fill="#f2f5f8"/>
+  <!-- data curve -->
+  <path d="M150 700 C 260 700, 280 610, 360 640 S 470 760, 560 690 S 700 560, 874 600"
+        stroke="#f5a524" stroke-width="40" stroke-linecap="round" fill="none"/>
+</svg>

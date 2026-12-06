@@ -1,0 +1,16 @@
+mnemonic,aliases,unit,description
+# Sample company mnemonic dictionary. One line per standard curve:
+# mnemonic, aliases separated by |, unit to convert to (optional), description (optional).
+# Replace with your company's standard; paste into Sync tab > Company mnemonic dictionary.
+TIME,DATETIME|TIME_UTC,,Time index
+DEPT,MD|DEPTH|DMEA,m,Measured depth
+BDEP,BITDEPTH|DBTM|BIT_DEPTH,m,Bit depth (measured)
+ROPA,ROP|ROP_AVG|ROP5,m/h,Rate of penetration (average)
+WOBA,WOB|SWOB|WOB_AVG,kN,Weight on bit (average)
+HKLA,HKLD|HOOKLOAD|HKL,kN,Hookload (average)
+TQA,TORQUE|TQ|STOR,kN.m,Surface torque (average)
+RPMA,RPM|SRPM|ROT_SPEED,rpm,Rotary speed (average)
+SPPA,SPP|STANDPIPE|SPP_AVG,kPa,Standpipe pressure (average)
+MFIA,FLOWIN|TFLO|MFI,L/min,Mud flow in (average)
+MDIA,MWIN|MW_IN|DENS_IN,g/cm3,Mud density in
+GASA,GAS|TGAS|TOTGAS,%,Total gas

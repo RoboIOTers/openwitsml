@@ -1,0 +1,30 @@
+{
+  "name": "@openwitsml/desktop",
+  "version": "0.3.0",
+  "description": "Rig-facing UI: connection manager, store browser, log inspector and raw query console. Runs in a browser against the daemon, or inside the Tauri shell.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@openwitsml/core": "workspace:*",
+    "@openwitsml/export": "workspace:*",
+    "@openwitsml/log-viewer": "workspace:*",
+    "@openwitsml/sync-engine": "workspace:*",
+    "@openwitsml/wits": "workspace:*",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
+    "typescript": "^5.6.3",
+    "vite": "^8.3.5"
+  }
+}

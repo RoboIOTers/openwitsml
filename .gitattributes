@@ -1,0 +1,5 @@
+# Normalise line endings in the repository to LF; checkout as-is so Windows tooling is unaffected.
+* text=auto eol=lf
+*.png binary
+*.ico binary
+*.zip binary

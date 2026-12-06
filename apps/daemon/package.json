@@ -1,0 +1,33 @@
+{
+  "name": "@openwitsml/daemon",
+  "version": "0.3.0",
+  "description": "Local service that owns WITSML store connections and exposes them to the UI over a localhost HTTP API.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.1",
+    "@openwitsml/core": "workspace:*",
+    "@openwitsml/etp": "workspace:*",
+    "@openwitsml/state": "workspace:*",
+    "@openwitsml/sync-engine": "workspace:*",
+    "@openwitsml/wits": "workspace:*",
+    "fastify": "^5.1.0",
+    "nodemailer": "^10.2.1",
+    "serialport": "^13.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^5.0.5"
+  }
+}

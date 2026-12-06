@@ -1,0 +1,9 @@
+packages:
+  - 'packages/*'
+  - 'apps/*'
+
+# esbuild (behind vite, vitest, tsx) needs its postinstall to place the platform binary.
+allowBuilds:
+  esbuild: true
+  # serialport ships prebuilt binaries for Windows; its node-gyp-build check is not needed.
+  '@serialport/bindings-cpp': false

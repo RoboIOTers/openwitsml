@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<wells xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <well uid="Noor-01">
+    <wellLocation uid="SLOT-A">
+      <wellCRS uidRef="WGS84">WGS 84</wellCRS>
+      <latitude uom="dega">26.750000</latitude>
+      <longitude uom="dega">94.200000</longitude>
+      <description>Slot SLOT-A (synthetic test location)</description>
+    </wellLocation>
+    <wellCRS uid="WGS84">
+      <name>WGS 84</name>
+      <geographic>
+        <geodeticDatumCode>WGS84</geodeticDatumCode>
+      </geographic>
+    </wellCRS>
+  </well>
+</wells>

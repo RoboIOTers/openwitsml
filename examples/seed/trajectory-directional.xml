@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<trajectorys xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <trajectory uidWell="Noor-01" uidWellbore="Noor-01-WB1" uid="TRAJ-2">
+    <nameWell>Noor-01</nameWell>
+    <nameWellbore>Noor-01 WB1</nameWellbore>
+    <name>MWD Surveys (J-profile, MD/inc/azi only)</name>
+    <mdMn uom="m">0</mdMn>
+    <mdMx uom="m">2340</mdMx>
+    <serviceCompany>Example Directional</serviceCompany>
+    <aziVertSect uom="dega">135</aziVertSect>
+    <dispNsVertSectOrig uom="m">0</dispNsVertSectOrig>
+    <dispEwVertSectOrig uom="m">0</dispEwVertSectOrig>
+    <aziRef>true north</aziRef>
+    <trajectoryStation uid="S0">
+      <dTimStn>2026-10-20T06:00:00.000Z</dTimStn>
+      <typeTrajStation>tie in point</typeTrajStation>
+      <md uom="m">0</md>
+      <incl uom="dega">0</incl>
+      <azi uom="dega">0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S1">
+      <dTimStn>2026-10-20T09:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">90</md>
+      <incl uom="dega">0.2</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S2">
+      <dTimStn>2026-10-20T12:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">180</md>
+      <incl uom="dega">0.2</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S3">
+      <dTimStn>2026-10-20T15:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">270</md>
+      <incl uom="dega">0.2</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S4">
+      <dTimStn>2026-10-20T18:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">360</md>
+      <incl uom="dega">0.2</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S5">
+      <dTimStn>2026-10-20T21:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">450</md>
+      <incl uom="dega">0.2</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S6">
+      <dTimStn>2026-10-21T00:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">540</md>
+      <incl uom="dega">0.2</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S7">
+      <dTimStn>2026-10-21T03:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">630</md>
+      <incl uom="dega">2.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S8">
+      <dTimStn>2026-10-21T04:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">660</md>
+      <incl uom="dega">5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S9">
+      <dTimStn>2026-10-21T05:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">690</md>
+      <incl uom="dega">7.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S10">
+      <dTimStn>2026-10-21T06:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">720</md>
+      <incl uom="dega">10</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S11">
+      <dTimStn>2026-10-21T07:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">750</md>
+      <incl uom="dega">12.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S12">
+      <dTimStn>2026-10-21T08:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">780</md>
+      <incl uom="dega">15</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S13">
+      <dTimStn>2026-10-21T09:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">810</md>
+      <incl uom="dega">17.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S14">
+      <dTimStn>2026-10-21T10:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">840</md>
+      <incl uom="dega">20</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S15">
+      <dTimStn>2026-10-21T11:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">870</md>
+      <incl uom="dega">22.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S16">
+      <dTimStn>2026-10-21T12:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">900</md>
+      <incl uom="dega">25</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S17">
+      <dTimStn>2026-10-21T13:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">930</md>
+      <incl uom="dega">27.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S18">
+      <dTimStn>2026-10-21T14:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">960</md>
+      <incl uom="dega">30</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S19">
+      <dTimStn>2026-10-21T15:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">990</md>
+      <incl uom="dega">32.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S20">
+      <dTimStn>2026-10-21T16:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1020</md>
+      <incl uom="dega">35</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S21">
+      <dTimStn>2026-10-21T17:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1050</md>
+      <incl uom="dega">37.5</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S22">
+      <dTimStn>2026-10-21T18:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1080</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S23">
+      <dTimStn>2026-10-21T18:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1080</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">135</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S24">
+      <dTimStn>2026-10-21T21:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1170</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">135.34</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S25">
+      <dTimStn>2026-10-22T00:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1260</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">135.68</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S26">
+      <dTimStn>2026-10-22T03:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1350</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">136.02</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S27">
+      <dTimStn>2026-10-22T06:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1440</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">136.36</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S28">
+      <dTimStn>2026-10-22T09:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1530</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">136.7</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S29">
+      <dTimStn>2026-10-22T12:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1620</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">137.05</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S30">
+      <dTimStn>2026-10-22T15:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1710</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">137.39</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S31">
+      <dTimStn>2026-10-22T18:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1800</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">137.73</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S32">
+      <dTimStn>2026-10-22T21:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1890</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">138.07</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S33">
+      <dTimStn>2026-10-23T00:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1980</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">138.41</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S34">
+      <dTimStn>2026-10-23T03:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2070</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">138.75</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S35">
+      <dTimStn>2026-10-23T06:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2160</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">139.09</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S36">
+      <dTimStn>2026-10-23T09:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2250</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">139.43</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S37">
+      <dTimStn>2026-10-23T12:00:00.000Z</dTimStn>
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2340</md>
+      <incl uom="dega">40</incl>
+      <azi uom="dega">139.77</azi>
+    </trajectoryStation>
+    <commonData>
+      <itemState>actual</itemState>
+    </commonData>
+  </trajectory>
+</trajectorys>

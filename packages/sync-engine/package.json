@@ -1,0 +1,33 @@
+{
+  "name": "@openwitsml/sync-engine",
+  "version": "0.3.0",
+  "description": "Rig-to-town WITSML replication: channel/unit mapping, resume-from-target, verified writes, checkpoints, realtime tail-follow.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@openwitsml/core": "workspace:*",
+    "@openwitsml/export": "workspace:*",
+    "fast-xml-parser": "^5.11.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<trajectorys xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1">
+  <trajectory uidWell="Noor-02" uidWellbore="Noor-02-WB1" uid="TRAJ-8">
+    <nameWell>Noor-02</nameWell>
+    <nameWellbore>Noor-02 WB1</nameWellbore>
+    <name>Noor-02 MWD surveys (offset for anti-collision)</name>
+    <serviceCompany>Example Directional</serviceCompany>
+    <aziRef>true north</aziRef>
+    <trajectoryStation uid="S0">
+      <typeTrajStation>tie in point</typeTrajStation>
+      <md uom="m">0</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S1">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">60</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S2">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">120</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S3">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">180</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S4">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">240</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S5">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">300</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S6">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">360</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S7">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">420</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S8">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">480</md>
+      <incl uom="dega">0.00</incl>
+      <azi uom="dega">0.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S9">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">540</md>
+      <incl uom="dega">2.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S10">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">600</md>
+      <incl uom="dega">6.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S11">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">660</md>
+      <incl uom="dega">10.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S12">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">720</md>
+      <incl uom="dega">14.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S13">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">780</md>
+      <incl uom="dega">18.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S14">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">840</md>
+      <incl uom="dega">22.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S15">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">900</md>
+      <incl uom="dega">26.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S16">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">960</md>
+      <incl uom="dega">30.67</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S17">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1020</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S18">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1080</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S19">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1140</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S20">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1200</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S21">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1260</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S22">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1320</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S23">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1380</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S24">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1440</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S25">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1500</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S26">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1560</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S27">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1620</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S28">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1680</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S29">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1740</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S30">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1800</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S31">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1860</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S32">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1920</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S33">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">1980</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S34">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2040</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S35">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2100</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+    <trajectoryStation uid="S36">
+      <typeTrajStation>magnetic MWD</typeTrajStation>
+      <md uom="m">2160</md>
+      <incl uom="dega">32.00</incl>
+      <azi uom="dega">160.0</azi>
+    </trajectoryStation>
+  </trajectory>
+</trajectorys>
