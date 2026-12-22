@@ -6,6 +6,8 @@ versions may change APIs; the CHANGELOG says when.
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-22
+
 ### Fixed
 - **Logs on a store that fails on spelled-out log requests.** When a 1.4.1.1 store answers the log
   header, limits or data template with an error, the log is read the plain way instead: its identity
@@ -300,7 +302,8 @@ The first cut, built and drilled against a local PDS WITSMLstudio store (Oct 24â
 Windows code signing, SSO, central fleet management, WITSML 2.0 / ETP
 1.2, and testing against vendor stores other than PDS.
 
-[Unreleased]: https://github.com/RoboIOTers/openwitsml/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/RoboIOTers/openwitsml/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.2
 [0.3.1]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.1
 [0.3.0]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.0
 [0.2.0]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.2.0

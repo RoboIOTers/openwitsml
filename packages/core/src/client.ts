@@ -17,7 +17,7 @@ import { fetchTransport } from './transport-fetch.js';
 import type { Log, MudLog, ObjectRef, ServerCapabilities, Trajectory, Well, Wellbore } from './types.js';
 import { parseVersionList, preferredVersion, type WitsmlVersion } from './version.js';
 
-export const CLIENT_VERSION = '0.3.1';
+export const CLIENT_VERSION = '0.3.2';
 
 /** Emitted for every SOAP round-trip — the hook behind query tracing / request logs. */
 export interface CallLog {

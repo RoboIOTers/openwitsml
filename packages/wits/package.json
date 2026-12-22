@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/wits",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "WITS Level 0 (WITS0) decoding, encoding and channel tables, plus record-to-log-row mapping. Pure and browser-safe; transports live in the daemon.",
   "license": "Apache-2.0",
   "type": "module",

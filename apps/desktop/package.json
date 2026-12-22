@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/desktop",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Rig-facing UI: connection manager, store browser, log inspector and raw query console. Runs in a browser against the daemon, or inside the Tauri shell.",
   "license": "Apache-2.0",
   "private": true,
