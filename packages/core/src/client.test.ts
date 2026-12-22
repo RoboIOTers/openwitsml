@@ -150,4 +150,20 @@ describe('WitsmlClient', () => {
     const client = new WitsmlClient({ url: 'http://rig', version: '1.4.1.1', transport: store.transport });
     await expect(client.getWellbores({ uidWell: 'W1' })).rejects.toBeInstanceOf(WitsmlError);
   });
+  it('lists logs by identity when the store returns nothing for the limits listing', async () => {
+    const LOGS = '<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1"><log uidWell="W1" uidWellbore="B1" uid="L1"><nameWell>Noor-01</nameWell><nameWellbore>Main</nameWellbore><name>Surface time</name></log></logs>';
+    const EMPTY = '<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1"/>';
+    const store = fakeStore({
+      WMLS_GetFromStore: (req) => ({ body: envelope('WMLS_GetFromStore', `<Result>1</Result><XMLout>${esc(req.body.includes('id-only') ? LOGS : EMPTY)}</XMLout><SuppMsgOut/>`) }),
+    });
+    const client = new WitsmlClient({ url: 'http://rig', version: '1.4.1.1', transport: store.transport });
+    expect(await client.getLogLimits({ uidWell: 'W1', uidWellbore: 'B1' })).toMatchObject([{ uid: 'L1', name: 'Surface time', curves: [] }]);
+    const after = store.requests.length;
+    await client.getLogLimits({ uidWell: 'W1', uidWellbore: 'B1' });
+    expect(store.requests.length - after).toBe(1);
+    // One log by uid: empty means absent, with no second request.
+    const before = store.requests.length;
+    expect(await client.getLogLimits({ uidWell: 'W1', uidWellbore: 'B1', uid: 'NOPE' })).toEqual([]);
+    expect(store.requests.length - before).toBe(1);
+  });
 });

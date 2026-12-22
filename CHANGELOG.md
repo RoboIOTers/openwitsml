@@ -27,6 +27,10 @@ versions may change APIs; the CHANGELOG says when.
   usual wellbore request (number, status, type, shape, change times) with an error, the wellbores
   are asked for again with their names only, then with identities only, and the request that worked
   is kept for that store.
+- **"Logs (0)" on a store that does have logs.** The log list of a wellbore asked for index limits
+  and the curve list of every log in one request. A store that refuses that, or returns nothing for
+  it, now gets the request again without the curve list and then as identities only (uid and name),
+  so the logs are listed and their limits are read when one is opened.
 - **Opening a log on a store that refuses `requestLatestValues`.** The first look at a log asked for
   its newest 500 rows with that option whatever the store said about it. It is now never sent to a
   1.3.1.1 store, never asks for more than the store's `maxRequestLatestValues`, and when the store

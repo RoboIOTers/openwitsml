@@ -344,11 +344,53 @@ export class WitsmlClient {
   }
 
   /** Index limits + row count (+ curve list unless the store refuses it). */
+  /**
+   * Which log listing this store answers: 0 limits with the curve list, 1 limits without it,
+   * 2 identities only (returnElements=id-only). See getLogLimits.
+   */
+  private logListShape = 0;
+
+  /**
+   * Index limits and row counts, no data. With a log uid: that log. Without one: every log of the
+   * wellbore, which is what a tree shows. Stores differ in how much of that listing they answer:
+   * some fail on the curve list, some return nothing for the limits template, so a listing that
+   * errors or comes back empty is asked again without the curve list and then as identities only
+   * (uid and name; limits then come when a log is opened). The shape that worked is kept.
+   */
   async getLogLimits(o: q.LogLimitsQuery = {}): Promise<Log[]> {
     const v = await this.ensureVersion();
     const includeCurveInfo = o.includeCurveInfo ?? !this.endpoint.quirks?.logLimitsWithoutCurveList;
-    const r = await this.getFromStore('log', q.logLimitsQuery(v, { ...o, includeCurveInfo }), this.options());
-    return parseLogs(r.xmlOut);
+    const limits = async (curveInfo: boolean) => parseLogs((await this.getFromStore('log', q.logLimitsQuery(v, { ...o, includeCurveInfo: curveInfo }), this.options())).xmlOut);
+    if (o.uid || o.name) {
+      // One log: an empty answer means it is not there. Only a store error is worth a second try.
+      try {
+        return await limits(includeCurveInfo);
+      } catch (e) {
+        if (!(e instanceof WitsmlError) || !includeCurveInfo) throw e;
+        return limits(false);
+      }
+    }
+    const shapes: Array<() => Promise<Log[]>> = [
+      () => limits(true),
+      () => limits(false),
+      async () => (await this.listObjects('log', { uidWell: o.uidWell, uidWellbore: o.uidWellbore })).map((r) => ({ uid: r.uid, uidWell: r.uidWell ?? o.uidWell ?? '', uidWellbore: r.uidWellbore ?? o.uidWellbore ?? '', name: r.name, nameWell: r.nameWell, nameWellbore: r.nameWellbore, curves: [], data: [], raw: undefined })),
+    ];
+    let first: unknown;
+    for (let i = Math.max(this.logListShape, includeCurveInfo ? 0 : 1); i < shapes.length; i++) {
+      try {
+        const logs = await shapes[i]();
+        if (logs.length) {
+          this.logListShape = i;
+          return logs;
+        }
+      } catch (e) {
+        if (!(e instanceof WitsmlError)) throw e;
+        first ??= e;
+      }
+    }
+    // Nothing anywhere: an empty wellbore, unless every attempt was refused.
+    if (first) throw first;
+    return [];
   }
 
   async getLogData(o: LogDataRequest): Promise<LogDataResult> {
