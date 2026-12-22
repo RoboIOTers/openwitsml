@@ -7,6 +7,7 @@ import { DAEMON_VERSION } from './version.js';
 import { processInfo } from './health.js';
 import { labPicture } from './layout.js';
 import { requester } from './who.js';
+import { latestRows } from './latest.js';
 
 type IdParams = { id: string };
 type WellParams = IdParams & { uidWell: string };
@@ -160,13 +161,15 @@ export async function registerRoutes(app: FastifyInstance, store: ConnectionStor
       indexType = (limits.indexType as IndexType | undefined) ?? 'measured depth';
     }
     const isTime = indexType === 'date time';
+    const mnemonics = req.query.mnemonics?.split(',').map((m) => m.trim()).filter(Boolean);
+    const latest = req.query.latest ? Number(req.query.latest) : 0;
+    if (latest > 0) return latestRows(client, ids, indexType, mnemonics, latest, (why) => req.log.warn({ log: ids.uid }, why));
     return client.getLogData({
       ...ids,
       indexType,
       ...(isTime ? { startDateTimeIndex: req.query.start, endDateTimeIndex: req.query.end } : { startIndex: req.query.start, endIndex: req.query.end }),
-      mnemonics: req.query.mnemonics?.split(',').map((m) => m.trim()).filter(Boolean),
+      mnemonics,
       maxReturnNodes: req.query.maxReturnNodes ? Number(req.query.maxReturnNodes) : undefined,
-      requestLatestValues: req.query.latest ? Number(req.query.latest) : undefined,
     });
   });
 

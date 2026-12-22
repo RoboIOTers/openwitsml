@@ -104,7 +104,7 @@ export async function buildApp(opts: AppOptions = {}) {
 
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof WitsmlError) {
-      return reply.status(502).send({ error: { kind: 'witsml', operation: err.operation, code: err.code, suppMsg: err.suppMsg, message: err.message } });
+      return reply.status(502).send({ error: { kind: 'witsml', operation: err.operation, code: err.code, suppMsg: err.suppMsg, message: err.message, objectType: err.request?.type, optionsIn: err.request?.optionsIn } });
     }
     if (err instanceof HttpError) {
       return reply.status(502).send({ error: { kind: 'http', status: err.status, message: err.message } });

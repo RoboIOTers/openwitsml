@@ -522,6 +522,13 @@ export const api = {
 };
 
 export function describe(e: unknown): string {
-  if (e instanceof ApiError) return e.kind === 'witsml' ? `WITSML ${String(e.detail?.code)}: ${String(e.detail?.suppMsg || e.message)}` : e.message;
+  if (e instanceof ApiError) return e.kind === 'witsml' ? `WITSML ${String(e.detail?.code)}: ${String(e.detail?.suppMsg || e.message)}${witsmlWhere(e.detail)}` : e.message;
   return (e as Error).message ?? String(e);
+}
+
+/** Which request the store refused, so an error report says more than the store's own text. */
+function witsmlWhere(d: Record<string, unknown> | undefined): string {
+  if (!d?.operation) return '';
+  const parts = [String(d.operation), d.objectType ? String(d.objectType) : '', d.optionsIn ? `options ${String(d.optionsIn)}` : ''].filter(Boolean);
+  return ` (request: ${parts.join(', ')})`;
 }

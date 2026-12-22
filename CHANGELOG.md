@@ -14,6 +14,14 @@ versions may change APIs; the CHANGELOG says when.
   writes nothing twice. In the Sync editor: "Send to: Files in a folder". See
   [docs/OPERATIONS.md](docs/OPERATIONS.md#a-folder-as-a-target).
 
+### Fixed
+- **Opening a log on a store that refuses `requestLatestValues`.** The first look at a log asked for
+  its newest 500 rows with that option whatever the store said about it. It is now never sent to a
+  1.3.1.1 store, never asks for more than the store's `maxRequestLatestValues`, and when the store
+  answers it with an error the rows are read from a window behind the log's end index instead.
+- A WITSML error on the screen now names the request the store refused (operation, object type,
+  options), not only the store's own text.
+
 ## [0.3.0] - 2026-12-06
 
 The first public release.
