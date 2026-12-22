@@ -166,4 +166,26 @@ describe('WitsmlClient', () => {
     expect(await client.getLogLimits({ uidWell: 'W1', uidWellbore: 'B1', uid: 'NOPE' })).toEqual([]);
     expect(store.requests.length - before).toBe(1);
   });
+  it('reads a log the plain 1.4.1.1 way when the store fails on the spelled-out templates', async () => {
+    const HEADER = '<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1"><log uidWell="W1" uidWellbore="B1" uid="L1"><name>Surface time</name><indexType>date time</indexType><startDateTimeIndex>2026-10-24T08:00:00Z</startDateTimeIndex><endDateTimeIndex>2026-10-24T09:00:00Z</endDateTimeIndex><indexCurve>TIME</indexCurve><logCurveInfo uid="TIME"><mnemonic>TIME</mnemonic><unit>s</unit></logCurveInfo><logCurveInfo uid="HKLD"><mnemonic>HKLD</mnemonic><unit>kN</unit></logCurveInfo></log></logs>';
+    const DATA = '<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1"><log uidWell="W1" uidWellbore="B1" uid="L1"><logData><mnemonicList>TIME,HKLD</mnemonicList><unitList>s,kN</unitList><data>2026-10-24T08:00:00Z,900</data></logData></log></logs>';
+    const EMPTY = '<logs xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1"/>';
+    const fail = { body: envelope('WMLS_GetFromStore', '<Result>-1</Result><XMLout/><SuppMsgOut>Internal Server Error, correlation id 1</SuppMsgOut>') };
+    const ok = (xml: string) => ({ body: envelope('WMLS_GetFromStore', `<Result>1</Result><XMLout>${esc(xml)}</XMLout><SuppMsgOut/>`) });
+    const store = fakeStore({
+      WMLS_GetFromStore: (req) => (req.body.includes('header-only') ? ok(HEADER) : req.body.includes('data-only') ? ok(DATA) : req.body.includes('id-only') ? ok(EMPTY) : fail),
+    });
+    const client = new WitsmlClient({ url: 'http://rig', version: '1.4.1.1', transport: store.transport });
+    // A wellbore with no logs: every spelled-out listing is refused, the identity listing answers "none".
+    expect(await client.getLogLimits({ uidWell: 'W1', uidWellbore: 'B0' })).toEqual([]);
+    const [header] = await client.getLogHeaders({ uidWell: 'W1', uidWellbore: 'B1', uid: 'L1' });
+    expect(header.curves.map((c) => c.mnemonic)).toEqual(['TIME', 'HKLD']);
+    const [limits] = await client.getLogLimits({ uidWell: 'W1', uidWellbore: 'B1', uid: 'L1', includeCurveInfo: false });
+    expect(limits.endDateTimeIndex).toBe('2026-10-24T09:00:00Z');
+    const before = store.requests.length;
+    const data = await client.getLogData({ uidWell: 'W1', uidWellbore: 'B1', uid: 'L1', indexType: 'date time', startDateTimeIndex: '2026-10-24T08:00:00Z' });
+    expect(data.log?.data[0].rows).toEqual([['2026-10-24T08:00:00Z', '900']]);
+    expect(store.requests.length - before).toBe(1); // straight to the plain form once it is known to work
+    expect(store.requests[store.requests.length - 1].body).toContain('startDateTimeIndex');
+  });
 });

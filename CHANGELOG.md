@@ -6,6 +6,16 @@ versions may change APIs; the CHANGELOG says when.
 
 ## [Unreleased]
 
+### Fixed
+- **Logs on a store that fails on spelled-out log requests.** When a 1.4.1.1 store answers the log
+  header, limits or data template with an error, the log is read the plain way instead: its identity
+  with `returnElements` (header-only, data-only). Once that has worked, later log requests to that
+  store start with it.
+- A wellbore with no logs no longer shows the error of an earlier refused request.
+- **ETP errors say what the store said.** A protocol exception, a missing reply or an unreadable
+  frame used to show as "Internal error"; the screen now shows the store's own message.
+- A WITSML error also lists the elements the refused request asked for.
+
 ## [0.3.1] - 2026-12-22
 
 ### Added

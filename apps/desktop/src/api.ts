@@ -532,5 +532,5 @@ export function describe(e: unknown): string {
 function witsmlWhere(d: Record<string, unknown> | undefined): string {
   if (!d?.operation) return '';
   const parts = [String(d.operation), d.objectType ? String(d.objectType) : '', d.optionsIn ? `options ${String(d.optionsIn)}` : ''].filter(Boolean);
-  return ` (request: ${parts.join(', ')})`;
+  return ` (request: ${parts.join(', ')}${d.asked ? `; asked for: ${String(d.asked)}` : ''})`;
 }

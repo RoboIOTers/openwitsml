@@ -339,7 +339,28 @@ export class WitsmlClient {
   /** Full headers incl. curve metadata; `data` is always empty here. */
   async getLogHeaders(o: q.LogHeaderQuery = {}): Promise<Log[]> {
     const v = await this.ensureVersion();
-    const r = await this.getFromStore('log', q.logHeaderQuery(v, o), this.options());
+    if (!this.plainLogRequests) {
+      try {
+        return parseLogs((await this.getFromStore('log', q.logHeaderQuery(v, o), this.options())).xmlOut);
+      } catch (e) {
+        if (!(e instanceof WitsmlError) || v !== '1.4.1.1' || !o.uid) throw e;
+      }
+    }
+    const logs = await this.logHeaderOnly(o);
+    this.plainLogRequests = true;
+    return logs;
+  }
+
+  /**
+   * Set once a store has failed on a spelled-out log template and answered the plain form: the log's
+   * identity with returnElements (1.4.1.1). Later log requests then start with the plain form.
+   */
+  private plainLogRequests = false;
+
+  /** One log's header the standard 1.4.1.1 way: its identity and returnElements=header-only. */
+  private async logHeaderOnly(o: q.ObjectIds): Promise<Log[]> {
+    const v = await this.ensureVersion();
+    const r = await this.getFromStore('log', q.idOnlyQuery(v, 'log', o), this.options({ returnElements: 'header-only' }));
     return parseLogs(r.xmlOut);
   }
 
@@ -363,12 +384,22 @@ export class WitsmlClient {
     const limits = async (curveInfo: boolean) => parseLogs((await this.getFromStore('log', q.logLimitsQuery(v, { ...o, includeCurveInfo: curveInfo }), this.options())).xmlOut);
     if (o.uid || o.name) {
       // One log: an empty answer means it is not there. Only a store error is worth a second try.
-      try {
-        return await limits(includeCurveInfo);
-      } catch (e) {
-        if (!(e instanceof WitsmlError) || !includeCurveInfo) throw e;
-        return limits(false);
+      if (o.uid && this.plainLogRequests) return this.logHeaderOnly(o);
+      let first: unknown;
+      for (const curveInfo of includeCurveInfo ? [true, false] : [false]) {
+        try {
+          return await limits(curveInfo);
+        } catch (e) {
+          if (!(e instanceof WitsmlError)) throw e;
+          first ??= e;
+        }
       }
+      if (v !== '1.4.1.1' || !o.uid) throw first;
+      const logs = await this.logHeaderOnly(o).catch(() => {
+        throw first;
+      });
+      this.plainLogRequests = true;
+      return logs;
     }
     const shapes: Array<() => Promise<Log[]>> = [
       () => limits(true),
@@ -376,20 +407,22 @@ export class WitsmlClient {
       async () => (await this.listObjects('log', { uidWell: o.uidWell, uidWellbore: o.uidWellbore })).map((r) => ({ uid: r.uid, uidWell: r.uidWell ?? o.uidWell ?? '', uidWellbore: r.uidWellbore ?? o.uidWellbore ?? '', name: r.name, nameWell: r.nameWell, nameWellbore: r.nameWellbore, curves: [], data: [], raw: undefined })),
     ];
     let first: unknown;
+    let answered = false;
     for (let i = Math.max(this.logListShape, includeCurveInfo ? 0 : 1); i < shapes.length; i++) {
       try {
         const logs = await shapes[i]();
-        if (logs.length) {
-          this.logListShape = i;
-          return logs;
-        }
+        answered = true;
+        // A request that worked after one the store refused is the one to start with next time,
+        // even when this wellbore has no logs.
+        if (logs.length || first) this.logListShape = i;
+        if (logs.length) return logs;
       } catch (e) {
         if (!(e instanceof WitsmlError)) throw e;
         first ??= e;
       }
     }
-    // Nothing anywhere: an empty wellbore, unless every attempt was refused.
-    if (first) throw first;
+    // An empty answer from any request means an empty wellbore; an error only when all were refused.
+    if (!answered && first) throw first;
     return [];
   }
 
@@ -404,7 +437,21 @@ export class WitsmlClient {
     if (o.maxReturnNodes) extra.maxReturnNodes = o.maxReturnNodes;
     if (o.requestLatestValues) extra.requestLatestValues = o.requestLatestValues;
     const { maxReturnNodes: _m, requestLatestValues: _r, ...query } = o;
-    const r = await this.getFromStore('log', q.logDataQuery(v, { ...query, indexType }), this.options(extra));
+    const plain = () => this.getFromStore('log', q.logDataMinimalQuery(v, { ...query, indexType }), this.options({ ...extra, returnElements: 'data-only' }));
+    let r: Awaited<ReturnType<typeof plain>>;
+    if (this.plainLogRequests && v === '1.4.1.1') r = await plain();
+    else {
+      try {
+        r = await this.getFromStore('log', q.logDataQuery(v, { ...query, indexType }), this.options(extra));
+      } catch (e) {
+        // A store that fails on the spelled-out template: ask the standard 1.4.1.1 way instead.
+        if (!(e instanceof WitsmlError) || v !== '1.4.1.1' || !o.uid) throw e;
+        r = await plain().catch(() => {
+          throw e;
+        });
+        this.plainLogRequests = true;
+      }
+    }
     return { log: parseLogs(r.xmlOut)[0], partial: r.partial, elapsedMs: r.elapsedMs };
   }
 

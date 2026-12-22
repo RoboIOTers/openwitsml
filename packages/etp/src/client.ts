@@ -269,12 +269,17 @@ export class EtpClient {
   }
 
   /** Sends and collects every reply correlated to it, until the final part (multi-part aware). */
+  /** Why the last unreadable frame could not be decoded, for the timeout message of the request it belonged to. */
+  private unreadable?: string;
+
   private request(name: string, body: Record<string, unknown>): Promise<EtpMessage[]> {
     const id = this.send(name, body);
     return new Promise((resolve, reject) => {
       const timer = setTimeout(() => {
         this.pending.delete(id);
-        reject(new Error(`ETP: no reply to ${name} within ${this.opts.timeoutMs ?? 15000} ms`));
+        const unread = this.unreadable ? ` (a frame from the store could not be read: ${this.unreadable})` : '';
+        this.unreadable = undefined;
+        reject(new Error(`ETP: no reply to ${name} within ${this.opts.timeoutMs ?? 15000} ms${unread}`));
       }, this.opts.timeoutMs ?? 15000);
       this.pending.set(id, { parts: [], resolve, reject, timer });
     });
@@ -284,8 +289,10 @@ export class EtpClient {
     let m: EtpMessage;
     try {
       m = decodeMessage(bytes);
-    } catch {
-      return; // a frame we cannot read is dropped, not fatal
+    } catch (e) {
+      // A frame we cannot read is dropped, not fatal; the request it answered then times out and says why.
+      this.unreadable = e instanceof Error ? e.message : String(e);
+      return;
     }
     if (m.name === 'ChannelStreaming.ChannelData') {
       const items = (m.body.data as Array<{ channelId: number; indexes: number[]; value: { item: unknown } }>).map((d) => ({ channelId: d.channelId, indexes: d.indexes, value: d.value?.item }));

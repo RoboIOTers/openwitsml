@@ -267,6 +267,20 @@ export function logDataQuery(version: WitsmlVersion, o: LogDataQuery): string {
   );
 }
 
+/**
+ * Log data with the least a store needs to be told: the log's identity, the index range and, when a
+ * subset is wanted, the curves. Sent with returnElements=data-only (1.4.1.1) to stores that fail on
+ * the fuller template.
+ */
+export function logDataMinimalQuery(version: WitsmlVersion, o: LogDataQuery): string {
+  const isTime = o.indexType === 'date time';
+  const range = isTime
+    ? [o.startDateTimeIndex ? x('startDateTimeIndex', {}, o.startDateTimeIndex) : null, o.endDateTimeIndex ? x('endDateTimeIndex', {}, o.endDateTimeIndex) : null]
+    : [o.startIndex !== undefined && o.startIndex !== '' ? x('startIndex', { uom: '' }, String(o.startIndex)) : null, o.endIndex !== undefined && o.endIndex !== '' ? x('endIndex', { uom: '' }, String(o.endIndex)) : null];
+  const curves = (o.mnemonics ?? []).map((m) => recurring(version, 'logCurveInfo', x('mnemonic', {}, m)));
+  return toXml(rootElement(version, 'log', x('log', objectAttrs('log', o), ...range, ...curves)));
+}
+
 export interface TrajectoryQuery extends ObjectIds, NameFilters {}
 
 export function trajectoryQuery(version: WitsmlVersion, o: TrajectoryQuery = {}): string {

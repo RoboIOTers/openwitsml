@@ -104,7 +104,7 @@ export async function buildApp(opts: AppOptions = {}) {
 
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof WitsmlError) {
-      return reply.status(502).send({ error: { kind: 'witsml', operation: err.operation, code: err.code, suppMsg: err.suppMsg, message: err.message, objectType: err.request?.type, optionsIn: err.request?.optionsIn } });
+      return reply.status(502).send({ error: { kind: 'witsml', operation: err.operation, code: err.code, suppMsg: err.suppMsg, message: err.message, objectType: err.request?.type, optionsIn: err.request?.optionsIn, asked: askedFor(err.request?.query) } });
     }
     if (err instanceof HttpError) {
       return reply.status(502).send({ error: { kind: 'http', status: err.status, message: err.message } });
@@ -118,6 +118,12 @@ export async function buildApp(opts: AppOptions = {}) {
     if (err instanceof OAuth2Error) {
       // The token endpoint refused or failed: the operator needs its words, not a generic 500.
       return reply.status(502).send({ error: { kind: 'oauth2', status: err.status, code: err.error, message: err.message } });
+    }
+    // What an ETP store answered (a protocol exception, no reply, a closed session) is the operator's
+    // to read, like a WITSML error: it is the store's word, not a fault inside this service.
+    if ((err as { statusCode?: number }).statusCode === undefined && err instanceof Error && ((err as { etpCode?: number }).etpCode !== undefined || /^ETP\b/.test(err.message))) {
+      app.log.warn({ reqId: _req.id }, err.message);
+      return reply.status(502).send({ error: { kind: 'etp', code: (err as { etpCode?: number }).etpCode, message: err.message } });
     }
     const status = (err as { statusCode?: number }).statusCode ?? 500;
     if (status >= 500) {
@@ -159,4 +165,12 @@ export async function buildApp(opts: AppOptions = {}) {
   const ui = registerUi(app);
 
   return { app, state, secrets, store, jobs, wits, alerts, auth, etp, dataDir, ui };
+}
+
+/** The element names of a refused query, in order and once each: enough to tell which request it was without the uids. */
+function askedFor(query: string | undefined): string | undefined {
+  if (!query) return undefined;
+  const names = [...query.matchAll(/<([A-Za-z][A-Za-z0-9]*)[\s/>]/g)].map((m) => m[1]);
+  const unique = [...new Set(names.slice(2))];
+  return unique.length ? unique.slice(0, 40).join(', ') : 'identity only';
 }
