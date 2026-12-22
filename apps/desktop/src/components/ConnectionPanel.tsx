@@ -15,6 +15,8 @@ const EMPTY: ConnectionInput = { name: '', url: '', username: '', password: '', 
 
 export function ConnectionPanel({ connections, loaded, activeId, onConnect, onChanged, onError }: Props) {
   const [adding, setAdding] = useState(false);
+  /** The saved connection the form is changing; null while the form adds a new one. */
+  const [editing, setEditing] = useState<ConnectionProfile | null>(null);
   const [form, setForm] = useState<ConnectionInput>(EMPTY);
   const [busy, setBusy] = useState(false);
 
@@ -29,6 +31,31 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
     e.preventDefault();
     setBusy(true);
     try {
+      if (editing) {
+        // Password and secret: only sent when typed, so the saved ones stay otherwise.
+        const updated = await api.updateConnection(editing.id, {
+          name: form.name,
+          url: form.url,
+          username: form.username || null,
+          ...(form.password ? { password: form.password } : {}),
+          version: form.version || null,
+          etpUrl: form.etpUrl || null,
+          etpVersion: form.etpUrl ? form.etpVersion || null : null,
+          etpAuth: form.etpUrl ? form.etpAuth || null : null,
+          etpTokenUrl: form.etpUrl && form.etpAuth === 'oauth2' ? form.etpTokenUrl || null : null,
+          etpClientId: form.etpUrl && form.etpAuth === 'oauth2' ? form.etpClientId || null : null,
+          etpScope: form.etpUrl && form.etpAuth === 'oauth2' ? form.etpScope || null : null,
+          ...(form.etpSecret ? { etpSecret: form.etpSecret } : {}),
+          insecureTls: form.insecureTls ?? false,
+          limitsWithoutCurveList: form.limitsWithoutCurveList ?? false,
+        });
+        setForm(EMPTY);
+        setEditing(null);
+        setAdding(false);
+        await onChanged();
+        onConnect(updated.id, updated);
+        return;
+      }
       const created = await api.createConnection({
         ...form,
         version: form.version || undefined,
@@ -51,6 +78,33 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
     }
   };
 
+  const startEdit = (c: ConnectionProfile) => {
+    setEditing(c);
+    setForm({
+      name: c.name,
+      url: c.url ?? '',
+      username: c.username ?? '',
+      password: '',
+      version: c.version,
+      etpUrl: c.etpUrl,
+      etpVersion: c.etpVersion,
+      etpAuth: c.etpAuth,
+      etpTokenUrl: c.etpTokenUrl,
+      etpClientId: c.etpClientId,
+      etpScope: c.etpScope,
+      etpSecret: '',
+      insecureTls: c.insecureTls ?? false,
+      limitsWithoutCurveList: c.limitsWithoutCurveList ?? false,
+    });
+    setAdding(true);
+  };
+
+  const closeForm = () => {
+    setAdding(false);
+    setEditing(null);
+    setForm(EMPTY);
+  };
+
   const remove = async (id: string) => {
     try {
       await api.deleteConnection(id);
@@ -64,13 +118,14 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
     <div className="connections-panel">
       <div className="pane-title">
         <h2>Stores</h2>
-        <button className="small" onClick={() => setAdding((a) => !a)}>
+        <button className="small" onClick={() => (adding ? closeForm() : setAdding(true))}>
           {adding ? 'Cancel' : '+ Add'}
         </button>
       </div>
 
       {adding && (
         <form className="form" onSubmit={submit}>
+          {editing && <div className="muted small">Editing "{editing.name}". Leave the password empty to keep the saved one.</div>}
           <label>
             Name
             <input required value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Rig store (EDR)" />
@@ -85,7 +140,7 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
           </label>
           <label>
             Password
-            <input type="password" value={form.password ?? ''} onChange={(e) => set('password', e.target.value)} autoComplete="new-password" />
+            <input type="password" value={form.password ?? ''} onChange={(e) => set('password', e.target.value)} autoComplete="new-password" placeholder={editing?.hasPassword ? 'saved; type to change' : ''} />
           </label>
           <label>
             Schema version
@@ -122,7 +177,7 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
           {form.etpUrl && form.etpAuth === 'bearer' && (
             <label>
               Access token
-              <input type="password" required value={form.etpSecret ?? ''} onChange={(e) => set('etpSecret', e.target.value)} autoComplete="off" placeholder="eyJhbGciOi…" />
+              <input type="password" required={!editing?.hasEtpSecret} value={form.etpSecret ?? ''} onChange={(e) => set('etpSecret', e.target.value)} autoComplete="off" placeholder={editing?.hasEtpSecret ? 'saved; type to change' : 'eyJhbGciOi…'} />
             </label>
           )}
           {form.etpUrl && form.etpAuth === 'oauth2' && (
@@ -154,7 +209,7 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
             Leave the curve list out of log-limits queries (for stores that refuse it)
           </label>
           <button type="submit" disabled={busy}>
-            {busy ? 'Saving…' : 'Save & connect'}
+            {busy ? 'Saving…' : editing ? 'Save changes & connect' : 'Save & connect'}
           </button>
         </form>
       )}
@@ -173,7 +228,7 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
               </span>
               <span className="muted small">{c.url ? hostOf(c.url) : c.etpUrl ? `${hostOf(c.etpUrl)} (ETP only)` : ''}</span>
               {c.passwordUnreadable && (
-                <span className="small pw-unreadable" title="Saved under another Windows account or with a different key file. Remove and re-add this store.">
+                <span className="small pw-unreadable" title="Saved under another Windows account or with a different key file. Edit this store and type the password again.">
                   saved password unreadable
                 </span>
               )}
@@ -182,6 +237,9 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
                   saved ETP secret unreadable
                 </span>
               )}
+            </button>
+            <button className="icon" title="Edit (address, user, password, ETP)" onClick={() => startEdit(c)} aria-label={`Edit ${c.name}`}>
+              ✎
             </button>
             <button className="icon" title="Remove" onClick={() => remove(c.id)} aria-label={`Remove ${c.name}`}>
               ×

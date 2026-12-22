@@ -128,4 +128,26 @@ describe('WitsmlClient', () => {
     await client.connect();
     expect(calls).toEqual(['WMLS_GetVersion:1', 'WMLS_GetCap:1']);
   });
+  it('lists wellbores with a simpler request when the store fails on the full one, and remembers it', async () => {
+    const WBS = '<wellbores xmlns="http://www.witsml.org/schemas/1series" version="1.4.1.1"><wellbore uidWell="W1" uid="B1"><nameWell>Noor-01</nameWell><name>Main bore</name></wellbore></wellbores>';
+    const store = fakeStore({
+      WMLS_GetFromStore: (req) =>
+        req.body.includes('statusWellbore')
+          ? { body: envelope('WMLS_GetFromStore', '<Result>-1</Result><XMLout/><SuppMsgOut>Internal Server Error, correlation id 1234</SuppMsgOut>') }
+          : { body: envelope('WMLS_GetFromStore', `<Result>1</Result><XMLout>${esc(WBS)}</XMLout><SuppMsgOut/>`) },
+    });
+    const client = new WitsmlClient({ url: 'http://rig', version: '1.4.1.1', transport: store.transport });
+    expect(await client.getWellbores({ uidWell: 'W1' })).toMatchObject([{ uid: 'B1', uidWell: 'W1', name: 'Main bore' }]);
+    const after = store.requests.length;
+    await client.getWellbores({ uidWell: 'W1' });
+    expect(store.requests.length - after).toBe(1); // straight to the request that worked
+  });
+
+  it('reports the first error when no wellbore request works', async () => {
+    const store = fakeStore({
+      WMLS_GetFromStore: () => ({ body: envelope('WMLS_GetFromStore', '<Result>-1</Result><XMLout/><SuppMsgOut>Internal Server Error</SuppMsgOut>') }),
+    });
+    const client = new WitsmlClient({ url: 'http://rig', version: '1.4.1.1', transport: store.transport });
+    await expect(client.getWellbores({ uidWell: 'W1' })).rejects.toBeInstanceOf(WitsmlError);
+  });
 });

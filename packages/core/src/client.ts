@@ -299,10 +299,34 @@ export class WitsmlClient {
     return parseWells(r.xmlOut)[0];
   }
 
+  /**
+   * Which wellbore listing this store answers: 0 the full template (number, status, type, shape,
+   * change times), 1 names only, 2 identities only (returnElements=id-only, 1.4.1.1). Some stores
+   * fail with a server error on an element of the full template; the first shape that works is kept.
+   */
+  private wellboreShape = 0;
+
   async getWellbores(o: q.WellboresQuery): Promise<Wellbore[]> {
     const v = await this.ensureVersion();
-    const r = await this.getFromStore('wellbore', q.wellboresQuery(v, o), this.options());
-    return parseWellbores(r.xmlOut);
+    const filtered = Boolean(o.name || o.nameWell);
+    const shapes: Array<() => Promise<{ xmlOut: string }>> = [
+      () => this.getFromStore('wellbore', q.wellboresQuery(v, o), this.options()),
+      () => this.getFromStore('wellbore', q.wellboreNamesQuery(v, o), this.options()),
+    ];
+    if (v === '1.4.1.1') shapes.push(() => this.getFromStore('wellbore', q.idOnlyQuery(v, 'wellbore', { uidWell: o.uidWell, uidWellbore: o.uidWellbore }), this.options({ returnElements: 'id-only' })));
+    let first: unknown;
+    // A name filter only exists in the full template, so a filtered call does not fall back.
+    for (let i = filtered ? 0 : Math.min(this.wellboreShape, shapes.length - 1); i < shapes.length; i++) {
+      try {
+        const r = await shapes[i]();
+        if (!filtered) this.wellboreShape = i;
+        return parseWellbores(r.xmlOut);
+      } catch (e) {
+        if (!(e instanceof WitsmlError) || filtered) throw e;
+        first ??= e;
+      }
+    }
+    throw first;
   }
 
   /** Identities of any data-object type under a well/wellbore (returnElements=id-only). */

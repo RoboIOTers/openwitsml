@@ -54,3 +54,12 @@ describe('latestRows', () => {
     expect(res.log?.data[0].rows).toHaveLength(50);
   });
 });
+
+describe('resource11', () => {
+  it('shows an ETP 1.1 resource the way the 1.2 tree expects', async () => {
+    const { resource11 } = await import('./etp.js');
+    const base = { channelSubscribable: false, resourceType: 'DataObject', uuid: null, lastChanged: 5, objectNotifiable: false, customData: {} };
+    expect(resource11({ ...base, uri: 'eml://witsml14/well(W1)', contentType: 'application/x-witsml+xml;version=1.4.1.1;type=well', name: 'Noor-01', hasChildren: 2 })).toMatchObject({ dataObjectType: 'witsml14.well', targetCount: 2, name: 'Noor-01' });
+    expect(resource11({ ...base, uri: 'eml://witsml14', contentType: 'application/x-witsml+xml;version=1.4.1.1', name: 'Store', hasChildren: -1 })).toMatchObject({ dataObjectType: undefined, targetCount: null });
+  });
+});

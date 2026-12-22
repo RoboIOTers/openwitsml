@@ -14,7 +14,19 @@ versions may change APIs; the CHANGELOG says when.
   writes nothing twice. In the Sync editor: "Send to: Files in a folder". See
   [docs/OPERATIONS.md](docs/OPERATIONS.md#a-folder-as-a-target).
 
+### Changed
+- **Saved connections can be edited.** The pencil beside a store opens its form with everything
+  filled in: change the address, user, password, schema version or ETP settings and save. A password
+  or secret left empty keeps the saved one.
+- **Browse works over ETP 1.1.** A store that only speaks ETP 1.1 used to show an empty tree with a
+  notice. Its objects are now listed with the 1.1 Discovery protocol and opened with the 1.1 Store
+  protocol, in the same tree as an ETP 1.2 store.
+
 ### Fixed
+- **Expanding a well on a store that fails on the wellbore listing.** When the store answers the
+  usual wellbore request (number, status, type, shape, change times) with an error, the wellbores
+  are asked for again with their names only, then with identities only, and the request that worked
+  is kept for that store.
 - **Opening a log on a store that refuses `requestLatestValues`.** The first look at a log asked for
   its newest 500 rows with that option whatever the store said about it. It is now never sent to a
   1.3.1.1 store, never asks for more than the store's `maxRequestLatestValues`, and when the store

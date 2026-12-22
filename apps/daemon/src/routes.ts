@@ -91,6 +91,10 @@ export async function registerRoutes(app: FastifyInstance, store: ConnectionStor
   });
 
   app.put<{ Params: IdParams; Body: Partial<ConnectionInput> }>('/connections/:id', async (req) => {
+    // An optional field sent as null or "" is cleared (JSON has no undefined).
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    for (const k of ['username', 'version', 'etpUrl', 'etpVersion', 'etpAuth', 'etpTokenUrl', 'etpClientId', 'etpScope']) if (k in body && (body[k] === null || body[k] === '')) body[k] = undefined;
+    for (const k of ['password', 'etpSecret']) if (body[k] === null) body[k] = undefined;
     validateInput(req.body, false);
     const before = store.get(req.params.id);
     if (before) {

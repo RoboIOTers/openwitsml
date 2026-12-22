@@ -205,6 +205,14 @@ export class EtpClient {
     return parts.filter((p) => p.name === 'Discovery.GetResourcesResponse').map((p) => p.body.resource as Resource);
   }
 
+  /** Store: one data object by URI. `data` is the document's bytes, gzipped when `contentEncoding` says so. */
+  async getObject(uri: string): Promise<{ resource: Resource; contentEncoding: string; data: Uint8Array }> {
+    const parts = await this.request('Store.GetObject', { uri });
+    const obj = parts.find((p) => p.name === 'Store.Object');
+    if (!obj) throw new Error(`ETP: the store returned no object for ${uri}`);
+    return obj.body.dataObject as { resource: Resource; contentEncoding: string; data: Uint8Array };
+  }
+
   /** ChannelStreaming: describe the channels of one or more URIs (a log, or single channels). */
   async describe(uris: string[]): Promise<ChannelMetadata[]> {
     const parts = await this.request('ChannelStreaming.ChannelDescribe', { uris });

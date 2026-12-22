@@ -1,5 +1,6 @@
 import { isWitsml2, parseDocument, parseLogs, parseMudLogs, parseTrajectories, parseWellbores, parseWells, parseWitsml2, type AnyWitsml2 } from '@openwitsml/core';
 import { nodeDispatcher } from '@openwitsml/core/node';
+import { gunzipSync } from 'node:zlib';
 import {
   Etp12Client,
   EtpClient,
@@ -17,6 +18,7 @@ import {
   type DataItem,
   type DataItem12,
   type DataObject12,
+  type Resource as Resource11,
   type OpenedChannel,
   type Resource12,
   type ServerCapabilities12,
@@ -188,6 +190,31 @@ function logUri(ref: LogRef, version: EtpVersion): string {
 
 // ----------------------------------------------------------------- v1.1
 
+/**
+ * An ETP 1.1 resource as the 1.2 tree shows it. The object type comes from the content type
+ * ("application/x-witsml+xml;version=1.4.1.1;type=well" becomes "witsml14.well"), else from the last
+ * segment of the URI; `hasChildren` (-1 = not counted) stands in for the count of targets.
+ */
+export function resource11(r: Resource11): Resource12 {
+  const type = /type=([A-Za-z0-9_]+)/.exec(r.contentType ?? '')?.[1] ?? /\/([A-Za-z0-9_]+)(?:\([^)]*\))?$/.exec(r.uri)?.[1];
+  const version = /version=(\d+)\.(\d+)/.exec(r.contentType ?? '');
+  const family = /^eml:\/\/([a-z]+\d+)/i.exec(r.uri)?.[1] ?? (version ? `witsml${version[1]}${version[2]}` : undefined);
+  return {
+    uri: r.uri,
+    name: r.name || r.uri,
+    // A protocol root (eml://witsml14) is a folder, not an object of a type.
+    dataObjectType: type && type !== family ? (family ? `${family}.${type}` : type) : undefined,
+    alternateUris: [],
+    sourceCount: null,
+    targetCount: r.hasChildren < 0 ? null : r.hasChildren,
+    lastChanged: r.lastChanged,
+    storeLastWrite: r.lastChanged,
+    storeCreated: 0,
+    activeStatus: 'Inactive',
+    customData: r.customData ?? {},
+  };
+}
+
 class V11Session implements LiveSession {
   readonly info: SessionInfo;
 
@@ -236,12 +263,34 @@ class V11Session implements LiveSession {
     this.c.stopStreaming(channelIds);
   }
 
-  resources(): Promise<Resource12[]> {
-    return Promise.reject(Object.assign(new Error('Browsing objects needs ETP 1.2; this connection speaks ETP 1.1 (use the SOAP store for 1.x objects)'), { statusCode: 501 }));
+  private supports(protocol: number): boolean {
+    return this.info.protocols.some((p) => p.protocol === protocol);
   }
 
-  objects(): Promise<{ objects: Map<string, DataObject12>; errors: Record<string, { code: number; message: string }> }> {
-    return Promise.reject(Object.assign(new Error('Fetching objects needs ETP 1.2; this connection speaks ETP 1.1 (use the SOAP store for 1.x objects)'), { statusCode: 501 }));
+  /** The 1.1 Discovery tree (protocol 3): the children of a URI, in the shape the 1.2 tree uses. */
+  async resources(uri: string): Promise<Resource12[]> {
+    if (!this.supports(3)) throw Object.assign(new Error('This ETP 1.1 store did not grant the Discovery protocol, so it has no object tree to walk; browse it over its WITSML (SOAP) address'), { statusCode: 501 });
+    // The 1.1 root is "eml://"; the 1.2 one the screen asks for is "eml:///".
+    const list = await this.c.getResources(uri === 'eml:///' ? 'eml://' : uri);
+    return list.map(resource11);
+  }
+
+  /** Objects over the 1.1 Store protocol (protocol 4), one request each. */
+  async objects(uris: string[]): Promise<{ objects: Map<string, DataObject12>; errors: Record<string, { code: number; message: string }> }> {
+    if (!this.supports(4)) throw Object.assign(new Error('This ETP 1.1 store did not grant the Store protocol, so objects cannot be fetched over ETP; read them over its WITSML (SOAP) address'), { statusCode: 501 });
+    const objects = new Map<string, DataObject12>();
+    const errors: Record<string, { code: number; message: string }> = {};
+    for (const uri of uris) {
+      try {
+        const o = await this.c.getObject(uri);
+        const bytes = o.contentEncoding?.toLowerCase() === 'gzip' ? gunzipSync(o.data) : o.data;
+        const resource = resource11(o.resource);
+        objects.set(uri, { uri: resource.uri || uri, name: resource.name, dataObjectType: resource.dataObjectType, format: 'xml', data: new TextDecoder().decode(bytes), resource });
+      } catch (e) {
+        errors[uri] = { code: (e as { code?: number }).code ?? 0, message: (e as Error).message };
+      }
+    }
+    return { objects, errors };
   }
 
   private noLoad<T>(): Promise<T> {

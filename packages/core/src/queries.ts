@@ -105,6 +105,11 @@ export interface WellboresQuery {
   name?: string;
 }
 
+/** The wellbores of a well with their names only: for stores that fail on the fuller template. */
+export function wellboreNamesQuery(version: WitsmlVersion, o: WellboresQuery): string {
+  return toXml(rootElement(version, 'wellbore', x('wellbore', { uidWell: o.uidWell, uid: o.uidWellbore ?? '' }, x('nameWell'), x('name'))));
+}
+
 export function wellboresQuery(version: WitsmlVersion, o: WellboresQuery): string {
   return toXml(
     rootElement(

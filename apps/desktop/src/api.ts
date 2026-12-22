@@ -410,6 +410,8 @@ export const api = {
   deleteUser: (id: string) => http<void>(`/users/${enc(id)}`, { method: 'DELETE' }),
   listConnections: () => http<ConnectionProfile[]>('/connections'),
   createConnection: (input: ConnectionInput) => http<ConnectionProfile>('/connections', { method: 'POST', body: JSON.stringify(input) }),
+  /** Changes a saved connection. A field left out keeps its saved value (passwords and secrets included); null clears an optional one. */
+  updateConnection: (id: string, patch: { [K in keyof ConnectionInput]?: ConnectionInput[K] | null }) => http<ConnectionProfile>(`/connections/${enc(id)}`, { method: 'PUT', body: JSON.stringify(patch) }),
   deleteConnection: (id: string) => http<void>(`/connections/${enc(id)}`, { method: 'DELETE' }),
   testConnection: (id: string) => http<TestResult>(`/connections/${enc(id)}/test`, { method: 'POST' }),
   wells: (id: string, activeOnly = false) => http<Well[]>(`/connections/${enc(id)}/wells${activeOnly ? '?active=1' : ''}`),

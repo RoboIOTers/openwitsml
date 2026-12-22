@@ -35,9 +35,9 @@ export function EtpBrowser({ connectionId, selected, onSelect, onError }: TreePr
       .then((r) => alive && setTop(r))
       .catch((e) => {
         if (!alive) return;
-        // 501: the store speaks ETP 1.1, which has no object tree to walk.
+        // 501: an ETP 1.1 store that did not grant Discovery; the message says to use the WITSML address.
         const status = (e as { status?: number }).status;
-        setFailed(status === 501 ? 'This store speaks ETP 1.1. The object tree needs ETP 1.2; Follow live on a log still uses the 1.1 push.' : e instanceof Error ? e.message : String(e));
+        setFailed(e instanceof Error ? e.message : String(e));
         if (status !== 501) onErrorRef.current(e);
         setTop([]);
       });
