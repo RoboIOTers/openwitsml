@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/daemon",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Local service that owns WITSML store connections and exposes them to the UI over a localhost HTTP API.",
   "license": "Apache-2.0",
   "private": true,

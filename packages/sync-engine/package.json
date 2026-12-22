@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/sync-engine",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Rig-to-town WITSML replication: channel/unit mapping, resume-from-target, verified writes, checkpoints, realtime tail-follow.",
   "license": "Apache-2.0",
   "type": "module",

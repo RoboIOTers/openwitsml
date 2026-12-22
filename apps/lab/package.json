@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/lab",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Two small desktop programs for trying OpenWITSML without a rig: Practice Store (installs and runs a local PDS WITSMLstudio Store) and Rig Simulator (ETP 1.2 and WITS0).",
   "license": "Apache-2.0",
   "private": true,

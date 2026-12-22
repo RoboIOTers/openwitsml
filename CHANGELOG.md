@@ -6,6 +6,8 @@ versions may change APIs; the CHANGELOG says when.
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-22
+
 ### Added
 - **A folder as a sync target.** A job target can be `folder: { path, format, roll }` instead of a
   store: log rows are appended to CSV or LAS 2.0 files as they arrive (time logs roll to a new file
@@ -280,7 +282,8 @@ The first cut, built and drilled against a local PDS WITSMLstudio store (Oct 24â
 Windows code signing, SSO, central fleet management, WITSML 2.0 / ETP
 1.2, and testing against vendor stores other than PDS.
 
-[Unreleased]: https://github.com/RoboIOTers/openwitsml/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/RoboIOTers/openwitsml/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.1
 [0.3.0]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.0
 [0.2.0]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.2.0
 [0.1.0]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.1.0

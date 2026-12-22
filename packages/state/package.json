@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/state",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Durable local state for OpenWITSML: connections, sync jobs, checkpoints, audit trail and sync events in one SQLite file (node:sqlite, no native build).",
   "license": "Apache-2.0",
   "type": "module",

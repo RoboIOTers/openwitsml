@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/etp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "ETP 1.1 and 1.2 (Energistics Transfer Protocol) clients, an in-memory ETP 1.2 store and a compiled Avro codec, over WebSocket.",
   "license": "Apache-2.0",
   "type": "module",
