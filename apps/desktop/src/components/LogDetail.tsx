@@ -173,6 +173,7 @@ export function LogDetail({ connectionId, etp, selection, canWrite, onError }: P
     loadTownJobs();
   }, [loadTownJobs]);
   const town = townJobs[townIdx];
+  const townStore = town?.job.targets[0].store;
   useEffect(() => {
     setTownEdits({});
     if (!town?.spec.useDictionary) return setTownDict([]);
@@ -686,10 +687,10 @@ export function LogDetail({ connectionId, etp, selection, canWrite, onError }: P
         log={{ uidWell: well.uid, uidWellbore: wellbore.uid, uid: limits.uid }}
         indexType={header?.indexType ?? limits.indexType}
         town={
-          town
+          town && townStore
             ? {
                 jobName: town.job.name,
-                store: town.job.targets[0].store,
+                store: townStore,
                 log: { uidWell: town.job.targets[0].well?.uid ?? town.job.source.uidWell, uidWellbore: town.job.targets[0].wellbore?.uid ?? town.job.source.uidWellbore, uid: town.spec.targetUid ?? town.spec.sourceUid },
                 mapping: Object.fromEntries((town.spec.channels ?? []).filter((c) => c.target && c.enabled !== false).map((c) => [c.source, c.target as string])),
               }

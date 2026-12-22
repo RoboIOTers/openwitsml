@@ -113,7 +113,7 @@ export function Dashboard({ connections, canAdmin, onError }: Props) {
   // One group per rig (the job's source store), with a rollup pill: the worst state in the group.
   const q = filter.trim().toLowerCase();
   const matches = (...parts: Array<string | undefined>) => !q || parts.some((p) => p?.toLowerCase().includes(q));
-  const visibleJobs = jobs.filter((j) => matches(j.config.name, j.config.source.uidWell, j.status?.sourceWellName, storeName(j.config.source), ...j.config.targets.map((t) => storeName(t.store))));
+  const visibleJobs = jobs.filter((j) => matches(j.config.name, j.config.source.uidWell, j.status?.sourceWellName, storeName(j.config.source), ...j.config.targets.map((t) => (t.store ? storeName(t.store) : (t.folder?.path ?? '')))));
   const visibleFeeds = feeds.filter((f) => matches(f.name, f.target.uidWell, f.target.wellName, storeName(f.target)));
   const groups = [...visibleJobs.reduce((m, j) => m.set(storeName(j.config.source), [...(m.get(storeName(j.config.source)) ?? []), j]), new Map<string, JobView[]>())].sort((a, b) => a[0].localeCompare(b[0]));
   const rollup = (list: JobView[]): { text: string; cls: string } => {
@@ -261,7 +261,7 @@ export function Dashboard({ connections, canAdmin, onError }: Props) {
                     return (
                       <div key={cfg.id} className="dash-target">
                         <div className="dash-target-name">
-                          <span className="muted">to</span> <b>{storeName(cfg.store)}</b>
+                          <span className="muted">to</span> <b>{cfg.store ? storeName(cfg.store) : `folder ${cfg.folder?.path ?? ''}`}</b>
                         </div>
                         <LagRow label="Time log" o={ts?.timeLog} kind="time" maxLag={maxLag} />
                         <LagRow label="Depth log" o={ts?.depthLog} kind="depth" maxLag={settings?.maxDepthLag ?? 50} />

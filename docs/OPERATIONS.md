@@ -24,6 +24,44 @@ time logs and index values for depth logs.
 Checkpoints only record what was confirmed; a pass resumes from the target's own end index, so
 forgetting them never loses data, it only re-sends whole objects.
 
+## A folder as a target
+
+A target can be a folder instead of a store: in the job editor choose **Send to: Files in a folder**,
+or in a job file give the target `folder` in place of `store`:
+
+```json
+{ "id": "files", "name": "Archive", "folder": { "path": "D:\\witsml-archive", "format": "csv", "roll": "day" },
+  "timeLog": { "sourceUid": "TIME-1" }, "depthLog": { "sourceUid": "DEPTH-1" }, "trajectory": { "sourceUid": "TRAJ-1" } }
+```
+
+What is written, under `<folder>/<well uid>/<wellbore uid>/`:
+
+| Object | File | How it grows |
+|---|---|---|
+| Time log | `<log uid>_<YYYY-MM-DD>.csv` or `.las` | Rows appended as they arrive; a new file per UTC day (`roll: "none"` keeps one file) |
+| Depth log | `<log uid>.csv` or `.las` | Rows appended as they arrive |
+| Trajectory, mud log | `trajectory_<uid>.xml`, `mudLog_<uid>.xml` | Rewritten whole when the source changed |
+| Other object types | `<type>_<uid>.xml` | Rewritten whole when the source changed |
+
+- **CSV**: a mnemonic line, a unit line, then one line per row, index first.
+- **LAS 2.0**: unwrapped, `STEP 0`. A time log gets elapsed seconds since the file's first row as its
+  index (`TORIG` in the parameter block) and the ISO time as a last `TIMESTAMP` column. `STOP` is
+  rewritten on every append, so the header is right whenever the file is opened.
+- Channel selection, renaming, the dictionary and unit conversion apply exactly as for a store.
+- A change of the curve set starts a new part (`_p2`, `_p3`) so one file has one header.
+- The folder must be a full path on the PC that runs OpenWITSML (or a share its account can write to).
+  A target's well and wellbore uid, when set, name the sub-folders.
+
+**Resume.** The last row in the newest file is where the next pass carries on; a half-written last
+line (power cut) is removed first. When the files have been moved away, the job's checkpoint keeps the
+place, so moving finished day files to an archive does not make the job write them again.
+
+**What a folder cannot do.** Files are only appended to, so there is no gap scan: rows the rig
+back-inserts behind the head are not picked up, and deletions are not carried. To write a log again
+from the beginning, stop the job and run Repair with **replace** on that log: its files are deleted
+and the next pass rebuilds them. A job can have a store and a folder as two targets when both are
+wanted.
+
 ## Naming across rigs
 
 A target's well uid, wellbore uid, log uid and the names may hold templates:

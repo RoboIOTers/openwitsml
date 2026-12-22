@@ -48,7 +48,7 @@ export function targetKeys(cfg: SyncJobConfig, rigName: string | undefined): Arr
   const resolved = resolveTemplates(cfg, rigName);
   return resolved.targets.map((t) => ({
     targetId: t.id,
-    store: isInlineStore(t.store) ? t.store.url : t.store.connectionId,
+    store: !t.store ? `folder:${(t.folder?.path ?? '').toLowerCase()}` : isInlineStore(t.store) ? t.store.url : t.store.connectionId,
     uidWell: t.well?.uid ?? resolved.source.uidWell,
     uidWellbore: t.wellbore?.uid ?? resolved.source.uidWellbore,
   }));

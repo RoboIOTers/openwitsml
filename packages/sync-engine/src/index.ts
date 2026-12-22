@@ -9,3 +9,4 @@ export * from './copy.js';
 export * from './quality.js';
 export * from './qaqc.js';
 export * from './las-import.js';
+export * from './folder.js';

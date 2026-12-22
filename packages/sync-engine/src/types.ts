@@ -88,10 +88,27 @@ export interface OtherObjectsSpec {
 /** Object types `objects` may list: whole objects that live under a wellbore. */
 export const OTHER_OBJECT_TYPES = ['message', 'bhaRun', 'tubular', 'wbGeometry', 'fluidsReport', 'opsReport', 'rig', 'risk', 'formationMarker', 'cementJob', 'surveyProgram', 'target', 'convCore', 'sidewallCore'];
 
+/**
+ * A folder instead of a store: log rows are appended to CSV or LAS files as they arrive and whole
+ * objects are kept as WITSML XML documents (see folder.ts for the layout). Nothing is read back
+ * from a store, so there is no gap scan; the newest file's last row is the resume point.
+ */
+export interface FolderTarget {
+  /** Absolute path of the folder (created when absent). A network share works as long as the daemon's account can write to it. */
+  path: string;
+  /** Default csv. */
+  format?: 'csv' | 'las';
+  /** Time logs: a new file per UTC day (default) or one file that keeps growing. Depth logs are always one file. */
+  roll?: 'day' | 'none';
+}
+
 export interface SyncTarget {
   id: string;
   name: string;
-  store: StoreRef;
+  /** The town store. Exactly one of `store` and `folder` is set. */
+  store?: StoreRef;
+  /** Write to files in a folder instead of a store. */
+  folder?: FolderTarget;
   /** Create parents/objects on the town store when absent. All default to true. */
   create?: {
     well?: boolean;
@@ -262,6 +279,14 @@ export function applyJobDefaults(cfg: SyncJobConfig): ResolvedJobConfig {
   if (!cfg.id || !cfg.name) throw new Error('Job needs id and name');
   if (!cfg.source?.uidWell || !cfg.source?.uidWellbore) throw new Error('Job source needs uidWell and uidWellbore');
   if (!cfg.targets?.length) throw new Error('Job needs at least one target');
+  for (const t of cfg.targets) {
+    if (Boolean(t.store) === Boolean(t.folder)) throw new Error(`Target ${t.id || '?'} needs either a store or a folder`);
+    if (t.folder) {
+      if (!t.folder.path?.trim()) throw new Error(`Target ${t.id} needs a folder path`);
+      if (t.folder.format && t.folder.format !== 'csv' && t.folder.format !== 'las') throw new Error(`Target ${t.id}: folder format is csv or las`);
+      if (t.folder.roll && t.folder.roll !== 'day' && t.folder.roll !== 'none') throw new Error(`Target ${t.id}: folder roll is day or none`);
+    }
+  }
   return {
     ...cfg,
     enabled: cfg.enabled ?? false,
@@ -315,8 +340,10 @@ export interface ObjectStatus {
   extraOnTarget?: number;
   /** Data-quality figures over the rows of the last pass that moved data (see quality.ts). */
   quality?: { rows: number; issues: string[]; mostlyNull: string[]; frozen: string[]; spiky: string[]; duplicateIndices: number };
-  /** How the last pass wrote rows: over SOAP, or over ETP 1.2 ChannelDataLoad. */
-  writeVia?: 'soap' | 'etp';
+  /** How the last pass wrote rows: over SOAP, over ETP 1.2 ChannelDataLoad, or to files in a folder. */
+  writeVia?: 'soap' | 'etp' | 'file';
+  /** Folder targets: the file the last rows went to. */
+  lastFile?: string;
 }
 
 export interface SyncTargetStatus {

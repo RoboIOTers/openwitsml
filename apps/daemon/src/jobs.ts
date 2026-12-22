@@ -1,4 +1,5 @@
 import { analyseLog, compareLogs, offsetLog, pruneEmptyCurves, spliceLogs, trimLog, type AnalyseRequest, type CompareRequest, type OffsetRequest, type PruneCurvesRequest, type QaqcOperation, type SpliceRequest, type TrimRequest } from '@openwitsml/sync-engine';
+import { isAbsolute } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { WitsmlClient, type LogDataBlock } from '@openwitsml/core';
 import { nodeTransport } from '@openwitsml/core/node';
@@ -362,7 +363,10 @@ export class JobManager {
   private validate(cfg: SyncJobConfig): void {
     try {
       const resolved = applyJobDefaults(cfg);
-      for (const ref of [resolved.source, ...resolved.targets.map((t) => t.store)]) this.checkRef(ref);
+      for (const ref of [resolved.source, ...resolved.targets.flatMap((t) => (t.store ? [t.store] : []))]) this.checkRef(ref);
+      for (const t of resolved.targets) {
+        if (t.folder && !isAbsolute(t.folder.path)) throw new Error(`Target "${t.id}": the folder must be a full path (C:\\Data\\witsml or \\\\server\\share\\witsml), not "${t.folder.path}"`);
+      }
     } catch (e) {
       throw badRequest((e as Error).message);
     }
@@ -451,6 +455,8 @@ export class JobManager {
     const out: MappingPreview & { target?: { uid: string; exists: boolean; unchecked?: string } } = { columns: [], notes: [] };
     let tgtLog: { uid: string; curves: Array<{ mnemonic: string; unit?: string }> } | undefined;
     try {
+      // A folder has no log to compare with: the mapping is all there is to show.
+      if (!target.store) throw new Error(`files in ${target.folder?.path ?? 'a folder'} take the mapping as it is`);
       this.checkRef(target.store);
       const tgt = this.clientFor(target.store);
       if (!tgt.version) await tgt.connect(target.store.version);
@@ -580,6 +586,10 @@ export class JobManager {
     }
   }
 
+  private describeTarget(t: SyncJobConfig['targets'][number]): { store: string; storeUrl: string } {
+    return t.store ? this.describe(t.store) : { store: `folder ${t.folder?.path ?? ''}`, storeUrl: t.folder?.path ?? '' };
+  }
+
   private describe(ref: StoreRef): { store: string; storeUrl: string } {
     if (isInlineStore(ref)) return { store: ref.url, storeUrl: ref.url };
     const p = this.connections.get(ref.connectionId);
@@ -644,11 +654,11 @@ export class JobManager {
       const t = cfg.targets.find((x) => x.id === e.targetId);
       const w = e.data?.write as { type: string; uidWell?: string; uidWellbore?: string; uid?: string } | undefined;
       if (w) {
-        this.state.audit({ origin: 'sync', action: 'add', ...(t ? this.describe(t.store) : {}), objectType: w.type, uidWell: w.uidWell, uidWellbore: w.uidWellbore, uid: w.uid, ok: true, message: `${e.message} (job "${cfg.name}")` });
+        this.state.audit({ origin: 'sync', action: 'add', ...(t ? this.describeTarget(t) : {}), objectType: w.type, uidWell: w.uidWell, uidWellbore: w.uidWellbore, uid: w.uid, ok: true, message: `${e.message} (job "${cfg.name}")` });
       }
       const d = e.data?.deleted as { type: string; uidWell?: string; uidWellbore?: string; uid?: string } | undefined;
       if (d) {
-        this.state.audit({ origin: 'sync', action: 'delete', ...(t ? this.describe(t.store) : {}), objectType: d.type, uidWell: d.uidWell, uidWellbore: d.uidWellbore, uid: d.uid, ok: true, message: `${e.message} (job "${cfg.name}")` });
+        this.state.audit({ origin: 'sync', action: 'delete', ...(t ? this.describeTarget(t) : {}), objectType: d.type, uidWell: d.uidWell, uidWellbore: d.uidWellbore, uid: d.uid, ok: true, message: `${e.message} (job "${cfg.name}")` });
       }
       const rows = Number(e.data?.rows ?? 0);
       const kind = e.data?.kind as string | undefined;
@@ -688,7 +698,7 @@ export class JobManager {
 
 /** Apply `fn` to the job's source and every target store reference. */
 function mapStores(cfg: SyncJobConfig, fn: (ref: StoreRef) => StoreRef): SyncJobConfig {
-  return { ...cfg, source: fn(cfg.source) as SyncJobConfig['source'], targets: cfg.targets.map((t) => ({ ...t, store: fn(t.store) })) };
+  return { ...cfg, source: fn(cfg.source) as SyncJobConfig['source'], targets: cfg.targets.map((t) => (t.store ? { ...t, store: fn(t.store) } : t)) };
 }
 
 /** Inline stores in API replies carry `hasPassword` instead of the password. */
@@ -700,7 +710,7 @@ function redactRef(ref: StoreRef): StoreRef {
 
 /** A PUT that omits an inline store's password keeps the stored one, as long as url and user are unchanged. */
 function keepPasswords(next: SyncJobConfig, prev: SyncJobConfig): SyncJobConfig {
-  const known = [prev.source, ...prev.targets.map((t) => t.store)].filter(isInlineStore);
+  const known = [prev.source, ...prev.targets.flatMap((t) => (t.store ? [t.store] : []))].filter(isInlineStore);
   return mapStores(next, (ref) => {
     if (!isInlineStore(ref) || ref.password !== undefined) return ref;
     const match = known.find((k) => k.url === ref.url && (k.username ?? '') === (ref.username ?? ''));

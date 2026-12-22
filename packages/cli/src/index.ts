@@ -66,7 +66,8 @@ Commands:
              [--mnemonics A,B] [--existing append] [--dry-run]
                                           a LAS 2.0/3.0 file becomes a log (created, or extended with --existing append)
   explain <code>                          server text for a return code
-  sync --config <job.json> [--once]       run a rig->town replication job (inline store urls); --once catches up and exits
+  sync --config <job.json> [--once]       run a rig->town replication job (inline store urls; a target may be a folder
+                                          of CSV/LAS files: "folder": {"path": ...}); --once catches up and exits
 `;
 
 const { values: v, positionals } = parseArgs({

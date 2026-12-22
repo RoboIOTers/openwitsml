@@ -15,7 +15,10 @@ interface Props {
 const refLabel = (ref: StoreRef, connections: ConnectionProfile[]) =>
   'connectionId' in ref ? connections.find((c) => c.id === ref.connectionId)?.name ?? ref.connectionId : ref.url;
 
-const connId = (ref: StoreRef) => ('connectionId' in ref ? ref.connectionId : '');
+const connId = (ref: StoreRef | undefined) => (ref && 'connectionId' in ref ? ref.connectionId : '');
+
+/** Where a target sends: the store's name, or the folder it writes files to. */
+const targetLabel = (t: SyncTarget, connections: ConnectionProfile[]) => (t.store ? refLabel(t.store, connections) : `folder ${t.folder?.path ?? ''}`);
 
 function newJobTemplate(activeConnectionId: string | null, selection: Selection | null): SyncJobConfig {
   const uidWell = selection && selection.kind !== 'well' ? selection.well.uid : selection?.well.uid ?? '';
@@ -113,7 +116,7 @@ export function SyncPanel({ connections, activeConnectionId, selection, onError 
                 </td>
                 <td className="small">
                   {refLabel(j.config.source, connections)} · {j.config.source.uidWell}/{j.config.source.uidWellbore}
-                  <br />→ {j.config.targets.map((t) => refLabel(t.store, connections)).join(', ')}
+                  <br />→ {j.config.targets.map((t) => targetLabel(t, connections)).join(', ')}
                 </td>
                 <td>
                   <PhasePill phase={j.status?.phase ?? 'idle'} running={j.running} />
@@ -179,7 +182,7 @@ export function SyncPanel({ connections, activeConnectionId, selection, onError 
                 return (
                   <tr key={t.id}>
                     <td>
-                      {t.name} <span className="muted small">{refLabel(t.store, connections)}</span>
+                      {t.name} <span className="muted small">{targetLabel(t, connections)}</span>
                       {extra > 0 && (
                         <div className="unit-warn small" title="Rows the target has in the scanned window that the source does not: deleted or re-indexed on the rig, or added in town. Left in place.">
                           {extra} row(s) in town not on the rig
@@ -520,6 +523,11 @@ function ObjectCell({ s, kind }: { s?: SyncTargetStatus; kind: 'timeLog' | 'dept
             ETP
           </span>
         )}
+        {o.writeVia === 'file' && (
+          <span className="pill" title={o.lastFile ? `Last file written: ${o.lastFile}` : 'Rows go to files in a folder'}>
+            files
+          </span>
+        )}
       </div>
     </>
   );
@@ -826,7 +834,8 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
 
   const submit = async () => {
     const out = assemble();
-    if (extraTargets.some((t) => !t.id.trim() || !connId(t.store))) return onError(new Error('Every additional target needs an id and a connection'));
+    if (extraTargets.some((t) => !t.id.trim() || (t.folder ? !t.folder.path.trim() : !connId(t.store)))) return onError(new Error('Every additional target needs an id and a connection or a folder'));
+    if (target.folder && !target.folder.path.trim()) return onError(new Error('Type the folder the files go to'));
     if (new Set(out.targets.map((t) => t.id)).size !== out.targets.length) return onError(new Error('Target ids must be unique within the job'));
     const t0 = out.targets[0];
     if (!t0.timeLog && !t0.depthLog && !t0.trajectory && !t0.mudLog && !t0.objects) return onError(new Error('Select at least one log, survey, mud log or object type to replicate'));
@@ -891,11 +900,41 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
         </button>
       </div>
 
-      <h3>Target (town store)</h3>
+      <h3>Target (town store or folder)</h3>
       <div className="form-grid">
-        <label>
-          Connection {'connectionId' in target.store ? connSelect(connId(target.store), (id) => setTarget({ store: { connectionId: id } })) : <input value={target.store.url} readOnly />}
+        <label title="A store: the logs and objects are written to another WITSML store. A folder: log rows are appended to CSV or LAS files as they arrive, and surveys, mud logs and other objects are kept as WITSML XML files.">
+          Send to
+          <select value={target.folder ? 'folder' : 'store'} onChange={(e) => setTarget(e.target.value === 'folder' ? { store: undefined, folder: { path: '' }, writeVia: undefined, propagateDeletes: undefined } : { folder: undefined, store: { connectionId: '' } })}>
+            <option value="store">A WITSML store</option>
+            <option value="folder">Files in a folder</option>
+          </select>
         </label>
+        {target.folder ? (
+          <>
+            <label title="A full path on the PC that runs OpenWITSML, or a network share its account can write to. Files go to <folder>\<well uid>\<wellbore uid>.">
+              Folder
+              <input className="mono" value={target.folder.path} onChange={(e) => setTarget({ folder: { ...target.folder, path: e.target.value } })} placeholder="C:\Data\witsml" />
+            </label>
+            <label title="CSV: a mnemonic line, a unit line, then one line per row. LAS 2.0: time logs get elapsed seconds as the index and the time as a last TIMESTAMP column.">
+              File format
+              <select value={target.folder.format ?? 'csv'} onChange={(e) => setTarget({ folder: { ...target.folder, path: target.folder?.path ?? '', format: e.target.value === 'las' ? 'las' : undefined } })}>
+                <option value="csv">CSV</option>
+                <option value="las">LAS 2.0</option>
+              </select>
+            </label>
+            <label title="Time logs only. A depth log is always one file.">
+              Time log files
+              <select value={target.folder.roll ?? 'day'} onChange={(e) => setTarget({ folder: { ...target.folder, path: target.folder?.path ?? '', roll: e.target.value === 'none' ? 'none' : undefined } })}>
+                <option value="day">A new file every day (UTC)</option>
+                <option value="none">One file that keeps growing</option>
+              </select>
+            </label>
+          </>
+        ) : (
+          <label>
+            Connection {!target.store || 'connectionId' in target.store ? connSelect(connId(target.store), (id) => setTarget({ store: { connectionId: id } })) : <input value={target.store.url} readOnly />}
+          </label>
+        )}
         <label>
           Well uid on target
           <input className="mono" value={target.well?.uid ?? ''} onChange={(e) => setTarget({ well: { ...target.well, uid: e.target.value || undefined } })} placeholder="same as source" />
@@ -912,9 +951,12 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
           Wellbore name on target
           <input value={target.wellbore?.name ?? ''} onChange={(e) => setTarget({ wellbore: { ...target.wellbore, name: e.target.value || undefined } })} placeholder="same as source" />
         </label>
+        {!target.folder && (
         <label className="check" title="Trajectory stations removed on the rig are removed in town; objects this job wrote that vanished on the rig are deleted. Log rows are never deleted. Off: deletions are only reported.">
           <input type="checkbox" checked={target.propagateDeletes ?? false} onChange={(e) => setTarget({ propagateDeletes: e.target.checked || undefined })} /> carry deletions to this target
         </label>
+        )}
+        {!target.folder && (
         <label title="SOAP: one UpdateInStore document per batch (every store). ETP: rows stream over the target connection's ETP 1.2 session with ChannelDataLoad, no XML per batch; headers, parents, surveys, mud logs and repairs stay on SOAP. Needs an ETP URL on the target connection; otherwise the job says so once and uses SOAP.">
           Row writes
           <select value={target.writeVia ?? 'soap'} onChange={(e) => setTarget({ writeVia: e.target.value === 'etp' ? 'etp' : undefined })}>
@@ -922,7 +964,9 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
             <option value="etp">ETP 1.2 ChannelDataLoad</option>
           </select>
         </label>
+        )}
       </div>
+      {target.folder && <p className="muted small">Files are only added to: the job carries on after the last row in the newest file, so a restart or a dropped link never writes a row twice. To write a log again from the beginning, stop the job and use Repair with "replace".</p>}
       <p className="muted small">
         Uids and names may use <span className="mono">{'{uid}'}</span> (the source uid), <span className="mono">{'{rig}'}</span> (the source connection, as a slug) and <span className="mono">{'{job}'}</span>: <span className="mono">{'{uid}-{rig}'}</span> keeps two rigs' wells apart in one
         town store.
@@ -947,7 +991,30 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
               Name
               <input value={t.name} onChange={(e) => upd({ name: e.target.value })} />
             </label>
-            <label>Connection {connSelect(connId(t.store), (id) => upd({ store: { connectionId: id } }))}</label>
+            <label>
+              Send to
+              <select value={t.folder ? 'folder' : 'store'} onChange={(e) => upd(e.target.value === 'folder' ? { store: undefined, folder: { path: '' } } : { folder: undefined, store: { connectionId: '' } })}>
+                <option value="store">A WITSML store</option>
+                <option value="folder">Files in a folder</option>
+              </select>
+            </label>
+            {t.folder ? (
+              <>
+                <label>
+                  Folder
+                  <input className="mono" value={t.folder.path} onChange={(e) => upd({ folder: { ...t.folder, path: e.target.value } })} placeholder="C:\Data\witsml" />
+                </label>
+                <label>
+                  File format
+                  <select value={t.folder.format ?? 'csv'} onChange={(e) => upd({ folder: { ...t.folder, path: t.folder?.path ?? '', format: e.target.value === 'las' ? 'las' : undefined } })}>
+                    <option value="csv">CSV</option>
+                    <option value="las">LAS 2.0</option>
+                  </select>
+                </label>
+              </>
+            ) : (
+              <label>Connection {connSelect(connId(t.store), (id) => upd({ store: { connectionId: id } }))}</label>
+            )}
             <label>
               Well uid
               <input className="mono" value={t.well?.uid ?? ''} onChange={(e) => upd({ well: { ...t.well, uid: e.target.value || undefined } })} placeholder="same as source" />

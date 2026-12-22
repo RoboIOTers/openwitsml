@@ -23,6 +23,15 @@ import {
   type OtherObjectsSpec,
 } from './types.js';
 import { rewriteObjectDocument } from './xmlrewrite.js';
+import { existsSync } from 'node:fs';
+import { basename, join } from 'node:path';
+import { FolderLogWriter, objectFilePath, safeName, writeObjectFile } from './folder.js';
+
+/** The store of a store target; a folder target has none. */
+function storeOf(target: ResolvedTarget): StoreRef {
+  if (!target.store) throw new Error(`Target ${target.id} writes to a folder, not a store`);
+  return target.store;
+}
 import { assessRows, foldQuality, newQualityState, qualitySummary, type QualityReport, type QualityState } from './quality.js';
 
 export interface SyncDeps {
@@ -192,9 +201,10 @@ export class SyncJobRunner {
     let open: EtpOpenLog | null = null;
     let why = 'the daemon has no ETP writer for this store';
     try {
-      const writer = this.deps.etpWriterFor ? await this.deps.etpWriterFor(target.store) : undefined;
+      const store = storeOf(target);
+      const writer = this.deps.etpWriterFor ? await this.deps.etpWriterFor(store) : undefined;
       if (writer) {
-        open = await writer.open({ ...p.ids, version: target.store.version }, p.plan.columns.map((c) => c.target), p.plan.indexTarget, p.srcLog.indexType);
+        open = await writer.open({ ...p.ids, version: store.version },p.plan.columns.map((c) => c.target), p.plan.indexTarget, p.srcLog.indexType);
       } else why = 'the target connection has no ETP URL, or its session is not ETP 1.2 with ChannelDataLoad';
     } catch (e) {
       why = errorMessage(e);
@@ -284,6 +294,13 @@ export class SyncJobRunner {
       const ts = this.targetStatus(target.id);
       ts.phase = 'running';
       try {
+        if (target.folder) {
+          await this.runFolderTarget(target, ts, signal);
+          ts.phase = this.running ? 'realtime' : 'idle';
+          if (ts.lastError) this.emit('info', `recovered after ${ts.lastError.repeats ?? 1} failed attempt(s): ${ts.lastError.message}`, { targetId: target.id });
+          ts.lastError = undefined;
+          continue;
+        }
         const ctx = await this.ensureParents(target);
         if (target.timeLog) ts.timeLog = await this.syncLog(target, ctx, target.timeLog, 'timeLog', ts.timeLog, signal);
         if (target.depthLog && this.due('depthLog', ts.depthLog)) ts.depthLog = await this.syncLog(target, ctx, target.depthLog, 'depthLog', ts.depthLog, signal);
@@ -320,9 +337,9 @@ export class SyncJobRunner {
   private async ensureParents(target: ResolvedTarget): Promise<TargetContext> {
     const { source } = this.config;
     const src = this.deps.clientFor(source);
-    const tgt = this.deps.clientFor(target.store);
+    const tgt = this.deps.clientFor(storeOf(target));
     if (!src.version) await src.connect(source.version);
-    if (!tgt.version) await tgt.connect(target.store.version);
+    if (!tgt.version) await tgt.connect(storeOf(target).version);
     const srcVersion = src.version as WitsmlVersion;
     const tgtVersion = tgt.version as WitsmlVersion;
     if (srcVersion !== tgtVersion) this.emit('debug', `converting ${srcVersion} source documents to ${tgtVersion} for the target`, { targetId: target.id });
@@ -680,6 +697,7 @@ export class SyncJobRunner {
     const target = this.config.targets.find((t) => t.id === req.targetId);
     if (!target) throw new Error(`No target ${req.targetId} in job ${this.config.id}`);
     const result: RepairResult = { targetId: target.id, kind: req.kind, mode: req.mode, rowsSent: 0, gapsFound: 0, gapsFilled: 0, extraOnTarget: 0, replaced: false, notes: [] };
+    if (target.folder) return this.repairFolder(target, req, result);
     const ctx = await this.ensureParents(target);
     const ts = this.targetStatus(target.id);
     this.emit('info', `repair ${req.mode} ${req.kind}${req.from ? ` from ${req.from}` : ''}${req.to ? ` to ${req.to}` : ''} requested`, { targetId: target.id });
@@ -866,6 +884,235 @@ export class SyncJobRunner {
     this.emit('warn', `trajectory: removed ${gone.length} station(s) deleted on the rig: ${gone.slice(0, 5).join(', ')}${gone.length > 5 ? '…' : ''}`, { targetId: target.id, deleted: { type: 'trajectoryStation', ...ids, stations: gone } });
   }
 
+  // ------------------------------------------------------------ folder target
+
+  /** `<folder>/<well uid>/<wellbore uid>`: the target's own uids when it renames them, else the source's. */
+  private folderDir(target: ResolvedTarget): string {
+    const { source } = this.config;
+    return join(target.folder?.path ?? '', safeName(target.well?.uid ?? source.uidWell), safeName(target.wellbore?.uid ?? source.uidWellbore));
+  }
+
+  /** One pass for a folder target: only the source store is read; rows and documents go to files. */
+  private async runFolderTarget(target: ResolvedTarget, ts: SyncTargetStatus, signal?: AbortSignal): Promise<void> {
+    const { source } = this.config;
+    const src = this.deps.clientFor(source);
+    if (!src.version) await src.connect(source.version);
+    const [srcWell] = await src.getWells({ uidWell: source.uidWell });
+    if (!srcWell) throw new Error(`Source well ${source.uidWell} not found`);
+    const [srcWb] = await src.getWellbores({ uidWell: source.uidWell, uidWellbore: source.uidWellbore });
+    if (!srcWb) throw new Error(`Source wellbore ${source.uidWellbore} not found`);
+    this.status.sourceWellName = srcWell.name;
+    this.status.sourceWellboreName = srcWb.name;
+    const names = { well: target.well?.name ?? srcWell.name ?? source.uidWell, wellbore: target.wellbore?.name ?? srcWb.name ?? source.uidWellbore };
+
+    if (target.timeLog) ts.timeLog = await this.syncLogToFolder(target, src, names, target.timeLog, 'timeLog', ts.timeLog, signal);
+    if (target.depthLog && this.due('depthLog', ts.depthLog)) ts.depthLog = await this.syncLogToFolder(target, src, names, target.depthLog, 'depthLog', ts.depthLog, signal);
+    if (target.trajectory && this.due('trajectory', ts.trajectory)) ts.trajectory = await this.syncObjectToFolder(target, src, target.trajectory, 'trajectory', ts.trajectory);
+    if (target.mudLog && this.due('mudLog', ts.mudLog)) ts.mudLog = await this.syncObjectToFolder(target, src, target.mudLog, 'mudLog', ts.mudLog);
+    if (target.objects?.types.length && this.objectsDue(target.id)) ts.objects = await this.syncOtherObjectsToFolder(target, src, target.objects, ts.objects);
+  }
+
+  private folderLog(target: ResolvedTarget, spec: LogSyncSpec, srcLog: Log, ik: IndexKind, names?: { well: string; wellbore: string }): FolderLogWriter {
+    const folder = target.folder;
+    if (!folder) throw new Error(`Target ${target.id} has no folder`);
+    return new FolderLogWriter({
+      dir: this.folderDir(target),
+      base: safeName(spec.targetUid ?? spec.sourceUid),
+      format: folder.format ?? 'csv',
+      rollDaily: (folder.roll ?? 'day') === 'day',
+      isTime: ik === 'time',
+      meta: { well: names?.well, wellbore: names?.wellbore, uwi: target.well?.uid ?? this.config.source.uidWell, logUid: spec.targetUid ?? spec.sourceUid, indexType: srcLog.indexType, serviceCompany: srcLog.serviceCompany },
+    });
+  }
+
+  /**
+   * A log into files: resume from the last row on disk (or the checkpoint, when the files were moved
+   * away), pull source rows in batches, map and convert them as for a store, append, confirm the row
+   * is on disk, checkpoint. Rows the rig back-inserts behind the head are not picked up: a file is
+   * only ever appended to.
+   */
+  private async syncLogToFolder(target: ResolvedTarget, src: WitsmlClient, names: { well: string; wellbore: string }, spec: LogSyncSpec, kind: SyncObjectKind, prev: ObjectStatus | undefined, signal?: AbortSignal): Promise<ObjectStatus> {
+    const started = Date.now();
+    const st: ObjectStatus = { ...(prev ?? { rowsWrittenTotal: 0 }), rowsWrittenLastRun: 0, rowsWrittenTotal: prev?.rowsWrittenTotal ?? 0, writeVia: 'file' };
+    const { source } = this.config;
+    const srcIds = { uidWell: source.uidWell, uidWellbore: source.uidWellbore, uid: spec.sourceUid };
+    const [srcLog] = await src.getLogHeaders(srcIds);
+    if (!srcLog) throw new Error(`Source ${kind} ${spec.sourceUid} not found`);
+    const ik: IndexKind = indexKind(srcLog.indexType);
+    const dir: 1 | -1 = srcLog.direction === 'decreasing' ? -1 : 1;
+    const plan = planChannels(srcLog, spec, this.deps.dictionary?.(spec.dictionary) ?? []);
+    for (const note of plan.notes) {
+      const key = `${target.id}|${kind}|${note}`;
+      if (this.noted.has(key)) continue;
+      this.noted.add(key);
+      this.emit('warn', `${kind} mapping: ${note}`, { targetId: target.id, kind });
+    }
+    const writer = this.folderLog(target, spec, srcLog, ik, names);
+
+    const bf = kind === 'timeLog' ? this.config.backfill?.time : this.config.backfill?.depth;
+    let cursor = writer.head();
+    // Files moved to an archive leave the folder empty: the checkpoint then says where to carry on.
+    const cp = this.deps.checkpoints.get(this.config.id, target.id, kind)?.lastTargetIndex;
+    if (cp !== undefined && (cursor === undefined || dir * compareIndex(ik, cp, cursor) > 0)) cursor = cp;
+    if (cursor === undefined && bf?.from !== undefined) cursor = String(bf.from);
+    const upper = bf?.to !== undefined ? String(bf.to) : undefined;
+    const batch = this.batchFor(target.id, kind, Math.max(1, spec.batch?.maxRows ?? 5000));
+    st.batchRows = batch.rows;
+    const dataMnemonics = plan.selectAll ? undefined : plan.columns.filter((c) => !c.isIndex).map((c) => c.source);
+
+    try {
+      for (let i = 0; i < 100_000 && !signal?.aborted; i++) {
+        const res = await src.getLogData({
+          ...srcIds,
+          indexType: srcLog.indexType as IndexType,
+          mnemonics: dataMnemonics,
+          maxReturnNodes: batch.rows,
+          ...(ik === 'time' ? { startDateTimeIndex: cursor, endDateTimeIndex: upper } : { startIndex: cursor, endIndex: upper }),
+        });
+        let n = 0;
+        let lastIndex: string | undefined;
+        let file: string | undefined;
+        for (const block of res.log?.data ?? []) {
+          const mapped = mapBlock(block, plan, srcLog.nullValue);
+          const idx = mapped.mnemonics.indexOf(plan.indexTarget);
+          const rows = mapped.rows.filter((r) => cursor === undefined || dir * compareIndex(ik, r[idx], cursor) > 0);
+          if (!rows.length) continue;
+          file = writer.append(mapped.mnemonics, mapped.units, rows, idx).pop() ?? file;
+          lastIndex = rows[rows.length - 1][idx];
+          n += rows.length;
+        }
+        if (!lastIndex) break;
+        const onDisk = writer.head();
+        if (onDisk === undefined || compareIndex(ik, onDisk, lastIndex) !== 0) throw new Error(`Write not confirmed: the last row in ${file ?? target.folder?.path} is ${onDisk ?? 'missing'} after writing up to ${lastIndex}`);
+
+        st.rowsWrittenLastRun += n;
+        st.rowsWrittenTotal += n;
+        st.lastTargetIndex = lastIndex;
+        st.lastFile = file;
+        cursor = lastIndex;
+        await this.deps.checkpoints.set({ jobId: this.config.id, targetId: target.id, object: kind, lastTargetIndex: lastIndex, lastSourceIndex: endIndexOf(srcLog, ik), rowsWrittenTotal: st.rowsWrittenTotal, updatedAt: this.now() });
+        this.emit('info', `${kind}: wrote ${n} rows up to ${lastIndex} to ${file ? basename(file) : 'the folder'}`, { targetId: target.id, rows: n, upTo: lastIndex, kind, file });
+        if (!res.partial) break;
+      }
+    } catch (e) {
+      if (e instanceof TransportError && batch.rows > MIN_BATCH_ROWS) {
+        batch.rows = Math.max(MIN_BATCH_ROWS, Math.floor(batch.rows / 2));
+        batch.clean = 0;
+        this.emit('warn', `${kind}: ${e.message}; next pass reads batches of ${batch.rows} rows`, { targetId: target.id });
+      }
+      throw e;
+    }
+
+    st.lastSourceIndex = endIndexOf(srcLog, ik);
+    st.lastTargetIndex = cursor;
+    const lag = lagBetween(ik, st.lastSourceIndex, st.lastTargetIndex);
+    st.lag = lag === undefined ? undefined : dir * lag;
+    st.lastSyncAt = this.now();
+    st.lastRunMs = Date.now() - started;
+    return st;
+  }
+
+  /** Trajectory / mudLog as a document in the folder, rewritten when the source changed. */
+  private async syncObjectToFolder(target: ResolvedTarget, src: WitsmlClient, spec: ObjectSyncSpec, kind: 'trajectory' | 'mudLog', prev: ObjectStatus | undefined): Promise<ObjectStatus> {
+    const started = Date.now();
+    const st: ObjectStatus = { ...(prev ?? { rowsWrittenTotal: 0 }), rowsWrittenLastRun: 0, rowsWrittenTotal: prev?.rowsWrittenTotal ?? 0, writeVia: 'file' };
+    const { source } = this.config;
+    const full = await src.getFromStore(kind, idOnlyQuery(src.version as WitsmlVersion, kind, { uidWell: source.uidWell, uidWellbore: source.uidWellbore, uid: spec.sourceUid }), { returnElements: 'all' });
+    const parsed = kind === 'trajectory' ? parseTrajectories(full.xmlOut)[0] : parseMudLogs(full.xmlOut)[0];
+    if (!parsed) throw new Error(`Source ${kind} ${spec.sourceUid} not found`);
+    const changed = parsed.commonData?.dTimLastChange ?? fingerprint(full.xmlOut);
+    const count = 'stations' in parsed ? parsed.stations.length : parsed.intervals.length;
+    const dir = this.folderDir(target);
+    const uid = spec.targetUid ?? spec.sourceUid;
+    if (st.lastTargetIndex !== changed || !existsSync(objectFilePath(dir, kind, uid))) {
+      const file = writeObjectFile(dir, kind, uid, full.xmlOut);
+      st.rowsWrittenLastRun = count;
+      st.rowsWrittenTotal += count;
+      st.lastFile = file;
+      await this.deps.checkpoints.set({ jobId: this.config.id, targetId: target.id, object: kind, lastTargetIndex: changed, lastSourceIndex: changed, rowsWrittenTotal: st.rowsWrittenTotal, updatedAt: this.now() });
+      this.emit('info', `${kind}: wrote ${basename(file)} (${count} ${kind === 'trajectory' ? 'stations' : 'intervals'}, source changed ${changed})`, { targetId: target.id, rows: count, kind, file });
+    }
+    st.lastSourceIndex = changed;
+    st.lastTargetIndex = changed;
+    st.lag = 0;
+    st.lastSyncAt = this.now();
+    st.lastRunMs = Date.now() - started;
+    return st;
+  }
+
+  /** Every object of the listed types as a document in the folder, rewritten when it changed. Files of objects deleted on the rig stay. */
+  private async syncOtherObjectsToFolder(target: ResolvedTarget, src: WitsmlClient, spec: OtherObjectsSpec, prev: SyncTargetStatus['objects']): Promise<NonNullable<SyncTargetStatus['objects']>> {
+    const { source } = this.config;
+    const dir = this.folderDir(target);
+    const out: NonNullable<SyncTargetStatus['objects']> = { ...(prev ?? {}) };
+    for (const type of spec.types) {
+      let refs: Array<{ uid: string; name?: string }>;
+      try {
+        refs = await src.listObjects(type, { uidWell: source.uidWell, uidWellbore: source.uidWellbore });
+      } catch (e) {
+        this.emit('debug', `${type}: not listed by the source store (${errorMessage(e)})`, { targetId: target.id });
+        out[type] = { count: 0, written: prev?.[type]?.written ?? 0, lastSyncAt: this.now() };
+        continue;
+      }
+      let written = prev?.[type]?.written ?? 0;
+      for (const ref of refs) {
+        const key = `obj:${type}:${ref.uid}` as const;
+        const full = await src.getFromStore(type, idOnlyQuery(src.version as WitsmlVersion, type, { uidWell: source.uidWell, uidWellbore: source.uidWellbore, uid: ref.uid }), { returnElements: 'all' });
+        const changed = /<dTimLastChange>([^<]+)<\/dTimLastChange>/.exec(full.xmlOut)?.[1] ?? fingerprint(full.xmlOut);
+        const cp = this.deps.checkpoints.get(this.config.id, target.id, key);
+        if (cp?.lastTargetIndex === changed && existsSync(objectFilePath(dir, type, ref.uid))) continue;
+        const file = writeObjectFile(dir, type, ref.uid, full.xmlOut);
+        written++;
+        await this.deps.checkpoints.set({ jobId: this.config.id, targetId: target.id, object: key, lastTargetIndex: changed, lastSourceIndex: changed, rowsWrittenTotal: (cp?.rowsWrittenTotal ?? 0) + 1, updatedAt: this.now() });
+        this.emit('info', `${type} ${ref.uid}: wrote ${basename(file)}`, { targetId: target.id, rows: 1, kind: 'objects', type, file });
+      }
+      out[type] = { count: refs.length, written, lastSyncAt: this.now() };
+    }
+    this.objectsSyncedAt.set(target.id, Date.now());
+    return out;
+  }
+
+  /**
+   * Repairs on a folder target. There is nothing to audit against (files are only appended to), so
+   * for logs only `replace` applies: the log's files are deleted and the next pass writes them again
+   * from the beginning. Whole objects are written again now.
+   */
+  private async repairFolder(target: ResolvedTarget, req: RepairRequest, result: RepairResult): Promise<RepairResult> {
+    const ts = this.targetStatus(target.id);
+    const src = this.deps.clientFor(this.config.source);
+    if (!src.version) await src.connect(this.config.source.version);
+    if (req.kind === 'timeLog' || req.kind === 'depthLog') {
+      const spec = target[req.kind];
+      if (!spec) throw new Error(`Target ${target.id} does not replicate a ${req.kind}`);
+      if (req.mode !== 'replace') throw new Error('A folder target is only appended to, so there is nothing to rescan or re-send; use replace to delete the log\'s files and write them again from the beginning');
+      const [srcLog] = await src.getLogHeaders({ uidWell: this.config.source.uidWell, uidWellbore: this.config.source.uidWellbore, uid: spec.sourceUid });
+      if (!srcLog) throw new Error(`Source ${req.kind} ${spec.sourceUid} not found`);
+      const removed = this.folderLog(target, spec, srcLog, indexKind(srcLog.indexType)).remove();
+      await this.deps.checkpoints.delete(this.config.id, target.id, req.kind);
+      ts[req.kind] = undefined;
+      result.replaced = true;
+      result.notes.push(`${removed} file(s) of ${req.kind} ${spec.targetUid ?? spec.sourceUid} deleted from ${this.folderDir(target)}; the next pass writes them again from the beginning${this.config.backfill ? ' (or the job\'s backfill start)' : ''}`);
+      this.emit('warn', `${req.kind}: ${removed} file(s) deleted for a rebuild`, { targetId: target.id });
+      return result;
+    }
+    if (req.kind === 'objects') {
+      if (!target.objects?.types.length) throw new Error(`Target ${target.id} replicates no other objects`);
+      for (const cp of this.deps.checkpoints.list(this.config.id)) {
+        if (cp.targetId === target.id && cp.object.startsWith('obj:')) await this.deps.checkpoints.delete(this.config.id, target.id, cp.object);
+      }
+      const before = Object.values(ts.objects ?? {}).reduce((n, o) => n + o.written, 0);
+      ts.objects = await this.syncOtherObjectsToFolder(target, src, target.objects, ts.objects);
+      result.rowsSent = Object.values(ts.objects).reduce((n, o) => n + o.written, 0) - before;
+      return result;
+    }
+    const spec = target[req.kind];
+    if (!spec) throw new Error(`Target ${target.id} does not replicate a ${req.kind}`);
+    await this.deps.checkpoints.delete(this.config.id, target.id, req.kind);
+    ts[req.kind] = await this.syncObjectToFolder(target, src, spec, req.kind, undefined);
+    result.rowsSent = ts[req.kind]?.rowsWrittenLastRun ?? 0;
+    return result;
+  }
+
   // ------------------------------------------------------------------ helpers
 
   /**
@@ -999,7 +1246,7 @@ export class SyncJobRunner {
         return undefined;
       }
     };
-    const t = urlOf(target.store);
+    const t = target.store ? urlOf(target.store) : target.folder?.path;
     const s = urlOf(this.config.source);
     if (t && message.includes(t)) return 'target';
     if (s && message.includes(s)) return 'source';

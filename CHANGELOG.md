@@ -6,6 +6,14 @@ versions may change APIs; the CHANGELOG says when.
 
 ## [Unreleased]
 
+### Added
+- **A folder as a sync target.** A job target can be `folder: { path, format, roll }` instead of a
+  store: log rows are appended to CSV or LAS 2.0 files as they arrive (time logs roll to a new file
+  per UTC day unless told otherwise), and trajectories, mud logs and the other object types are kept
+  as WITSML XML files. The job resumes after the last row on disk, so a restart or a dropped link
+  writes nothing twice. In the Sync editor: "Send to: Files in a folder". See
+  [docs/OPERATIONS.md](docs/OPERATIONS.md#a-folder-as-a-target).
+
 ## [0.3.0] - 2026-12-06
 
 The first public release.
