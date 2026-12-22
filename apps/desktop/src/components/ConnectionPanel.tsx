@@ -7,13 +7,15 @@ interface Props {
   loaded: boolean;
   activeId: string | null;
   onConnect: (id: string, known?: ConnectionProfile) => void;
+  /** Closes the open store without removing it. */
+  onDisconnect: () => void;
   onChanged: () => Promise<void> | void;
   onError: (e: unknown) => void;
 }
 
 const EMPTY: ConnectionInput = { name: '', url: '', username: '', password: '', insecureTls: false, limitsWithoutCurveList: false };
 
-export function ConnectionPanel({ connections, loaded, activeId, onConnect, onChanged, onError }: Props) {
+export function ConnectionPanel({ connections, loaded, activeId, onConnect, onDisconnect, onChanged, onError }: Props) {
   const [adding, setAdding] = useState(false);
   /** The saved connection the form is changing; null while the form adds a new one. */
   const [editing, setEditing] = useState<ConnectionProfile | null>(null);
@@ -108,6 +110,9 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
   const remove = async (id: string) => {
     try {
       await api.deleteConnection(id);
+      // Removing the open store closes it: its tree and open object must not stay on screen.
+      if (id === activeId) onDisconnect();
+      if (editing?.id === id) closeForm();
       await onChanged();
     } catch (err) {
       onError(err);
@@ -238,6 +243,11 @@ export function ConnectionPanel({ connections, loaded, activeId, onConnect, onCh
                 </span>
               )}
             </button>
+            {c.id === activeId && (
+              <button className="icon" title="Disconnect (the saved store stays in the list)" onClick={onDisconnect} aria-label={`Disconnect ${c.name}`}>
+                ⏏
+              </button>
+            )}
             <button className="icon" title="Edit (address, user, password, ETP)" onClick={() => startEdit(c)} aria-label={`Edit ${c.name}`}>
               ✎
             </button>

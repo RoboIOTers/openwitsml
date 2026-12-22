@@ -208,6 +208,18 @@ export function App() {
     }
   };
 
+  /** Closes the open store: the tree and whatever was open from it go, the saved connection stays. */
+  const disconnect = useCallback(() => {
+    setActiveId(null);
+    setSelection(null);
+    setEtpSel(null);
+    setServerInfo(null);
+  }, []);
+  // The open store was removed from the list (here or from another window): nothing of it stays on screen.
+  useEffect(() => {
+    if (daemonOk === true && activeId && !connections.some((c) => c.id === activeId)) disconnect();
+  }, [daemonOk, activeId, connections, disconnect]);
+
   const active = connections.find((c) => c.id === activeId) ?? null;
   // A store with no SOAP URL has only the ETP tree, whatever was picked for the store before it.
   const tree: 'soap' | 'etp' = active && !active.url ? 'etp' : active && !active.etpUrl ? 'soap' : treeMode;
@@ -329,7 +341,7 @@ export function App() {
         {showSidebar && (
           <aside className="sidebar" aria-label="Stores and objects">
             <section className="sb-stores">
-              <ConnectionPanel connections={connections} loaded={daemonOk === true} activeId={activeId} onConnect={connect} onChanged={refresh} onError={reportError} />
+              <ConnectionPanel connections={connections} loaded={daemonOk === true} activeId={activeId} onConnect={connect} onDisconnect={disconnect} onChanged={refresh} onError={reportError} />
             </section>
             <section className="sb-tree pane tree">
               {active && active.url && active.etpUrl && (

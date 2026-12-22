@@ -20,6 +20,9 @@ versions may change APIs; the CHANGELOG says when.
   documents over ETP, the tree keeps working and a log can still be followed live. Folders of the
   tree are no longer fetched as objects.
 - A "this store cannot do that" answer (501) is shown in its own words instead of "Internal error".
+- **A removed store stayed on screen.** Removing the open store left its tree and the open object
+  in Browse. Removing it now closes it, and each open store has a Disconnect button that closes
+  it without removing the saved connection.
 
 ## [0.3.1] - 2026-12-22
 
