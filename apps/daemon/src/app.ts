@@ -126,7 +126,8 @@ export async function buildApp(opts: AppOptions = {}) {
       return reply.status(502).send({ error: { kind: 'etp', code: (err as { etpCode?: number }).etpCode, message: err.message } });
     }
     const status = (err as { statusCode?: number }).statusCode ?? 500;
-    if (status >= 500) {
+    // 501 is "this store or session cannot do that", said in words meant for the operator.
+    if (status >= 500 && status !== 501) {
       // The detail goes to the log, not to the caller.
       app.log.error(err);
       return reply.status(status).send({ error: { kind: 'internal', message: `Internal error (request ${_req.id}); see the daemon log` } });

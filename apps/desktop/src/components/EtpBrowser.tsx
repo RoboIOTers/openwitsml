@@ -176,6 +176,11 @@ export function EtpObjectDetail({ connectionId, resource, onError }: DetailProps
     setFollow(false);
     setRows([]);
     setLayout(null);
+    // A folder of the tree ("…/wellbore(x)/log", or a protocol root) is not an object to fetch.
+    if (!/\)$/.test(resource.uri)) {
+      setMissing('A folder: expand it in the tree to see what it holds.');
+      return;
+    }
     api
       .etpObjects(connectionId, [resource.uri], true)
       .then((r) => {
@@ -237,7 +242,7 @@ export function EtpObjectDetail({ connectionId, resource, onError }: DetailProps
           {obj && <span className="muted small"> · {obj.family} · {(obj.bytes / 1024).toFixed(1)} kB</span>}
         </span>
         <span className="export">
-          {canFollow(t) && (
+          {canFollow(t) && resource.uri.endsWith(")") && (
             <button className={`small ${follow ? 'active' : ''}`} onClick={() => setFollow((f) => !f)}>
               {follow ? 'Stop following' : 'Follow live (ETP push)'}
             </button>

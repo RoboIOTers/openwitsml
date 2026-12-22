@@ -277,9 +277,14 @@ class V11Session implements LiveSession {
 
   /** Objects over the 1.1 Store protocol (protocol 4), one request each. */
   async objects(uris: string[]): Promise<{ objects: Map<string, DataObject12>; errors: Record<string, { code: number; message: string }> }> {
-    if (!this.supports(4)) throw Object.assign(new Error('This ETP 1.1 store did not grant the Store protocol, so objects cannot be fetched over ETP; read them over its WITSML (SOAP) address'), { statusCode: 501 });
     const objects = new Map<string, DataObject12>();
     const errors: Record<string, { code: number; message: string }> = {};
+    // A store that lists its objects but did not grant the Store protocol: not a failure of the
+    // request, each object is simply not to be had this way. The tree and Follow live still work.
+    if (!this.supports(4)) {
+      for (const uri of uris) errors[uri] = { code: 0, message: 'This store lists its objects over ETP 1.1 but does not serve their documents (it did not grant the Store protocol). A log can still be followed live from here; for headers and stored data use the store\'s WITSML address.' };
+      return { objects, errors };
+    }
     for (const uri of uris) {
       try {
         const o = await this.c.getObject(uri);

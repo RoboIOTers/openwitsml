@@ -15,6 +15,11 @@ versions may change APIs; the CHANGELOG says when.
 - **ETP errors say what the store said.** A protocol exception, a missing reply or an unreadable
   frame used to show as "Internal error"; the screen now shows the store's own message.
 - A WITSML error also lists the elements the refused request asked for.
+- **Clicking an object in the ETP 1.1 tree of a store that lists objects but does not serve their
+  documents.** Each click showed "Internal error". The panel now says the store does not serve
+  documents over ETP, the tree keeps working and a log can still be followed live. Folders of the
+  tree are no longer fetched as objects.
+- A "this store cannot do that" answer (501) is shown in its own words instead of "Internal error".
 
 ## [0.3.1] - 2026-12-22
 
