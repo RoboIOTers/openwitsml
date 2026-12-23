@@ -137,3 +137,5 @@ export function toLas(log: Log, opts: ExportOptions = {}): string {
 }
 
 export * from './las.js';
+export * from './witsml-xml.js';
+export * from './parquet.js';

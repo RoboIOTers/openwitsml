@@ -6,6 +6,17 @@ versions may change APIs; the CHANGELOG says when.
 
 ## [Unreleased]
 
+### Added
+- **WITSML XML and Parquet files.** A folder target can write logs as WITSML 1.4.1.1 documents
+  (complete after every append, with curve units, descriptions and data types) or as Parquet files
+  (typed columns, units in the file metadata, parts of about 20,000 rows). An open log has XML and
+  Parquet export buttons beside LAS and CSV.
+
+### Changed
+- The Sync editor's connection lists say what each connection is (WITSML, WITSML + ETP, ETP only);
+  an ETP-only connection cannot be picked, since a job reads and writes over WITSML. A new job no
+  longer proposes the open store as its own target.
+
 ## [0.3.2] - 2026-12-22
 
 ### Fixed

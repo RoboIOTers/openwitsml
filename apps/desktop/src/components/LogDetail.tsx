@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { canConvert, compatibleUnits, knownUnit, quantityOf, type Log, type LogDataBlock, type LogDataResult } from '@openwitsml/core';
-import { toCsv, toLas } from '@openwitsml/export';
+import { toCsv, toLas, toParquet, toWitsmlXml } from '@openwitsml/export';
 import { appendBlocks, DEFAULT_COLORS, mergeSeries, seriesFromBlocks, type LogSeries, type TrackSpec } from '@openwitsml/log-viewer';
 import type { ChannelMapping, DictionaryEntry, LogSyncSpec, SyncJobConfig } from '@openwitsml/sync-engine';
 import { api, type JobView } from '../api';
@@ -21,8 +21,8 @@ interface Props {
 
 const POLL_MS = 3000;
 
-function download(filename: string, text: string, mime: string): void {
-  const url = URL.createObjectURL(new Blob([text], { type: mime }));
+function download(filename: string, content: string | ArrayBuffer, mime: string): void {
+  const url = URL.createObjectURL(new Blob([content], { type: mime }));
   const a = document.createElement('a');
   a.href = url;
   a.download = filename;
@@ -495,6 +495,12 @@ export function LogDetail({ connectionId, etp, selection, canWrite, onError }: P
             </button>
             <button className="small ghost" onClick={() => download(`${baseName}.csv`, toCsv(logForExport(), { localTime: excelTime }), 'text/csv')}>
               CSV
+            </button>
+            <button className="small ghost" title="A WITSML 1.4.1.1 log document with the rows shown: header, curves and data" onClick={() => download(`${baseName}.xml`, toWitsmlXml(logForExport(), { well: { uid: well.uid, name: well.name } }), 'application/xml')}>
+              XML
+            </button>
+            <button className="small ghost" title="An Apache Parquet file with the rows shown, for Python, Power BI and other analysis tools" onClick={() => download(`${baseName}.parquet`, toParquet(logForExport(), { well: well.name }), 'application/vnd.apache.parquet')}>
+              Parquet
             </button>
             {isTime && (
               <label className="check small" title="Write the time as YYYY-MM-DD HH:MM:SS in this PC's time zone, which Excel reads as a date; the UTC value is kept in a last column">

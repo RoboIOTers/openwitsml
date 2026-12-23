@@ -89,7 +89,7 @@ export interface OtherObjectsSpec {
 export const OTHER_OBJECT_TYPES = ['message', 'bhaRun', 'tubular', 'wbGeometry', 'fluidsReport', 'opsReport', 'rig', 'risk', 'formationMarker', 'cementJob', 'surveyProgram', 'target', 'convCore', 'sidewallCore'];
 
 /**
- * A folder instead of a store: log rows are appended to CSV or LAS files as they arrive and whole
+ * A folder instead of a store: log rows are added to CSV, LAS, WITSML XML or Parquet files as they arrive and whole
  * objects are kept as WITSML XML documents (see folder.ts for the layout). Nothing is read back
  * from a store, so there is no gap scan; the newest file's last row is the resume point.
  */
@@ -97,7 +97,7 @@ export interface FolderTarget {
   /** Absolute path of the folder (created when absent). A network share works as long as the daemon's account can write to it. */
   path: string;
   /** Default csv. */
-  format?: 'csv' | 'las';
+  format?: 'csv' | 'las' | 'xml' | 'parquet';
   /** Time logs: a new file per UTC day (default) or one file that keeps growing. Depth logs are always one file. */
   roll?: 'day' | 'none';
 }
@@ -283,7 +283,7 @@ export function applyJobDefaults(cfg: SyncJobConfig): ResolvedJobConfig {
     if (Boolean(t.store) === Boolean(t.folder)) throw new Error(`Target ${t.id || '?'} needs either a store or a folder`);
     if (t.folder) {
       if (!t.folder.path?.trim()) throw new Error(`Target ${t.id} needs a folder path`);
-      if (t.folder.format && t.folder.format !== 'csv' && t.folder.format !== 'las') throw new Error(`Target ${t.id}: folder format is csv or las`);
+      if (t.folder.format && !['csv', 'las', 'xml', 'parquet'].includes(t.folder.format)) throw new Error(`Target ${t.id}: folder format is csv, las, xml or parquet`);
       if (t.folder.roll && t.folder.roll !== 'day' && t.folder.roll !== 'none') throw new Error(`Target ${t.id}: folder roll is day or none`);
     }
   }

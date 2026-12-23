@@ -20,6 +20,9 @@ const connId = (ref: StoreRef | undefined) => (ref && 'connectionId' in ref ? re
 /** Where a target sends: the store's name, or the folder it writes files to. */
 const targetLabel = (t: SyncTarget, connections: ConnectionProfile[]) => (t.store ? refLabel(t.store, connections) : `folder ${t.folder?.path ?? ''}`);
 
+/** What a saved connection can do, for the pickers: a job reads and writes over WITSML, ETP only speeds it up. */
+const connKind = (c: ConnectionProfile) => (c.url ? (c.etpUrl ? 'WITSML + ETP' : 'WITSML') : 'ETP only, no WITSML address');
+
 function newJobTemplate(activeConnectionId: string | null, selection: Selection | null): SyncJobConfig {
   const uidWell = selection && selection.kind !== 'well' ? selection.well.uid : selection?.well.uid ?? '';
   const uidWellbore = selection && 'wellbore' in selection ? selection.wellbore.uid : '';
@@ -32,7 +35,8 @@ function newJobTemplate(activeConnectionId: string | null, selection: Selection 
       {
         id: 'town',
         name: 'Town',
-        store: { connectionId: activeConnectionId ?? '' },
+        // The target is another store (or a folder): never proposed as the source itself.
+        store: { connectionId: '' },
         well: { uid: uidWell ? `${uidWell}-TOWN` : '' },
         wellbore: { uid: uidWellbore ? `${uidWellbore}-TOWN` : '' },
       },
@@ -89,7 +93,7 @@ export function SyncPanel({ connections, activeConnectionId, selection, onError 
     <div className="sync">
       <div className="pane-title">
         <h2>Sync jobs</h2>
-        <button className="small" onClick={() => setEditing(newJobTemplate(activeConnectionId, selection))}>
+        <button className="small" onClick={() => setEditing(newJobTemplate(connections.find((c) => c.id === activeConnectionId)?.url ? activeConnectionId : null, selection))}>
           + New job
         </button>
       </div>
@@ -835,6 +839,8 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
   const submit = async () => {
     const out = assemble();
     if (extraTargets.some((t) => !t.id.trim() || (t.folder ? !t.folder.path.trim() : !connId(t.store)))) return onError(new Error('Every additional target needs an id and a connection or a folder'));
+    if ('connectionId' in cfg.source && !sourceConn) return onError(new Error('Pick the source connection: the store the data is read from'));
+    if (!target.folder && !connId(target.store)) return onError(new Error('Pick the target connection (the store the data is written to), or set "Send to" to files in a folder'));
     if (target.folder && !target.folder.path.trim()) return onError(new Error('Type the folder the files go to'));
     if (new Set(out.targets.map((t) => t.id)).size !== out.targets.length) return onError(new Error('Target ids must be unique within the job'));
     const t0 = out.targets[0];
@@ -848,8 +854,8 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
     <select value={value} onChange={(e) => onChange(e.target.value)}>
       <option value="">— connection —</option>
       {connections.map((c) => (
-        <option key={c.id} value={c.id}>
-          {c.name}
+        <option key={c.id} value={c.id} disabled={!c.url && c.id !== value}>
+          {c.name} ({connKind(c)})
         </option>
       ))}
     </select>
@@ -902,7 +908,7 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
 
       <h3>Target (town store or folder)</h3>
       <div className="form-grid">
-        <label title="A store: the logs and objects are written to another WITSML store. A folder: log rows are appended to CSV or LAS files as they arrive, and surveys, mud logs and other objects are kept as WITSML XML files.">
+        <label title="A store: the logs and objects are written to another WITSML store. A folder: log rows are added to CSV, LAS, WITSML XML or Parquet files as they arrive, and surveys, mud logs and other objects are kept as WITSML XML files.">
           Send to
           <select value={target.folder ? 'folder' : 'store'} onChange={(e) => setTarget(e.target.value === 'folder' ? { store: undefined, folder: { path: '' }, writeVia: undefined, propagateDeletes: undefined } : { folder: undefined, store: { connectionId: '' } })}>
             <option value="store">A WITSML store</option>
@@ -915,11 +921,13 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
               Folder
               <input className="mono" value={target.folder.path} onChange={(e) => setTarget({ folder: { ...target.folder, path: e.target.value } })} placeholder="C:\Data\witsml" />
             </label>
-            <label title="CSV: a mnemonic line, a unit line, then one line per row. LAS 2.0: time logs get elapsed seconds as the index and the time as a last TIMESTAMP column.">
+            <label title="CSV: a mnemonic line, a unit line, then one line per row. LAS 2.0: time logs get elapsed seconds as the index and the time as a last TIMESTAMP column. WITSML XML: a complete 1.4.1.1 log document with curve descriptions, loadable into a store. Parquet: typed columns for analysis tools, written in parts of about 20,000 rows.">
               File format
-              <select value={target.folder.format ?? 'csv'} onChange={(e) => setTarget({ folder: { ...target.folder, path: target.folder?.path ?? '', format: e.target.value === 'las' ? 'las' : undefined } })}>
+              <select value={target.folder.format ?? 'csv'} onChange={(e) => setTarget({ folder: { ...target.folder, path: target.folder?.path ?? '', format: (['las', 'xml', 'parquet'] as const).find((f) => f === e.target.value) } })}>
                 <option value="csv">CSV</option>
                 <option value="las">LAS 2.0</option>
+                <option value="xml">WITSML XML</option>
+                <option value="parquet">Parquet</option>
               </select>
             </label>
             <label title="Time logs only. A depth log is always one file.">
@@ -1006,9 +1014,11 @@ function JobEditor({ initial, connections, jobs, onSave, onCancel, onError }: Ed
                 </label>
                 <label>
                   File format
-                  <select value={t.folder.format ?? 'csv'} onChange={(e) => upd({ folder: { ...t.folder, path: t.folder?.path ?? '', format: e.target.value === 'las' ? 'las' : undefined } })}>
+                  <select value={t.folder.format ?? 'csv'} onChange={(e) => upd({ folder: { ...t.folder, path: t.folder?.path ?? '', format: (['las', 'xml', 'parquet'] as const).find((f) => f === e.target.value) } })}>
                     <option value="csv">CSV</option>
                     <option value="las">LAS 2.0</option>
+                    <option value="xml">WITSML XML</option>
+                    <option value="parquet">Parquet</option>
                   </select>
                 </label>
               </>

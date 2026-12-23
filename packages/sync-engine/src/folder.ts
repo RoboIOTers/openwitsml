@@ -1,16 +1,25 @@
 /**
- * A folder as a sync target: log rows appended to CSV or LAS 2.0 files as they arrive, whole objects
- * kept as WITSML XML documents.
+ * A folder as a sync target: log rows added to CSV, LAS 2.0, WITSML XML or Parquet files as they
+ * arrive, whole objects kept as WITSML XML documents.
  *
- * Layout under the target folder: `<well uid>/<wellbore uid>/<log uid>[_<YYYY-MM-DD>][_p<N>].csv|.las`.
+ * Layout under the target folder: `<well uid>/<wellbore uid>/<log uid>[_<YYYY-MM-DD>][_p<N>].<format>`.
+ * A WITSML XML file stays a complete document: its closing tags are cut off, rows added and the
+ * tags put back. A Parquet file cannot be added to, so the newest part is written again with the new
+ * rows until it holds PARQUET_PART_ROWS, then a new part starts.
  * Time logs roll to a new file per UTC day unless `roll` is `none`; a change of the column set starts
  * a new part (`_p2`, `_p3`, ...) so one file always has one header. The newest file's last row is the
  * resume point, the same contract a store target has: what is there decides what is sent next.
  */
-import { closeSync, existsSync, fstatSync, fsyncSync, ftruncateSync, mkdirSync, openSync, readdirSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from 'node:fs';
+import { closeSync, existsSync, fstatSync, fsyncSync, ftruncateSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { join } from 'node:path';
+import { LOG_XML_TAIL, logXmlEndTag, logXmlHead, logXmlRows, parquetInfo, readParquetTable, tableToParquet, type LogXmlCurve, type ParquetCell } from '@openwitsml/export';
 
-export type FolderFormat = 'csv' | 'las';
+export type FolderFormat = 'csv' | 'las' | 'xml' | 'parquet';
+export const FOLDER_FORMATS: readonly FolderFormat[] = ['csv', 'las', 'xml', 'parquet'];
+/** Rows after which a Parquet part is left alone and the next one started. */
+export const PARQUET_PART_ROWS = 20_000;
+/** Width the end index is padded to in a WITSML XML file, so it can be rewritten in place. */
+const XML_END_WIDTH = 40;
 
 export interface FolderLogOptions {
   /** Folder the log's files live in (created when absent). */
@@ -21,8 +30,8 @@ export interface FolderLogOptions {
   /** A new file per UTC day (time logs only). */
   rollDaily: boolean;
   isTime: boolean;
-  /** LAS header fields. */
-  meta?: { well?: string; wellbore?: string; uwi?: string; logUid?: string; indexType?: string; serviceCompany?: string };
+  /** Header fields (LAS, WITSML XML) and file metadata (Parquet). */
+  meta?: { well?: string; wellbore?: string; uwi?: string; wellboreUid?: string; logUid?: string; logName?: string; indexType?: string; serviceCompany?: string; direction?: string; curves?: Record<string, LogXmlCurve | undefined> };
 }
 
 /** A file or folder name made of the characters every file system takes; anything else becomes `_`. */
@@ -103,10 +112,11 @@ export class FolderLogWriter {
   }
 
   /** The index of the last row on disk (ISO time or depth text), or undefined when there are no rows. */
-  head(): string | undefined {
+  async head(): Promise<string | undefined> {
     const files = this.files();
     for (let i = files.length - 1; i >= 0; i--) {
-      const idx = this.indexOfLine(lastLine(join(this.o.dir, files[i].name)));
+      const path = join(this.o.dir, files[i].name);
+      const idx = this.ext === 'parquet' ? await this.parquetHead(path) : this.ext === 'xml' ? this.xmlHead(path) : this.indexOfLine(lastLine(path));
       if (idx !== undefined) return idx;
     }
     return undefined;
@@ -133,7 +143,7 @@ export class FolderLogWriter {
    * their UTC day when rolling; a file whose header names other columns is left alone and a new part
    * started.
    */
-  append(mnemonics: string[], units: string[], rows: string[][], indexCol: number): string[] {
+  async append(mnemonics: string[], units: string[], rows: string[][], indexCol: number): Promise<string[]> {
     if (!rows.length) return [];
     mkdirSync(this.o.dir, { recursive: true });
     // Index first: both formats read the index back from a fixed place.
@@ -148,7 +158,11 @@ export class FolderLogWriter {
       byDay.set(day, list);
     }
     const written: string[] = [];
-    for (const [day, dayRows] of byDay) written.push(this.ext === 'csv' ? this.appendCsv(day, m, u, dayRows) : this.appendLas(day, m, u, dayRows));
+    for (const [day, dayRows] of byDay) {
+      written.push(
+        this.ext === 'csv' ? this.appendCsv(day, m, u, dayRows) : this.ext === 'las' ? this.appendLas(day, m, u, dayRows) : this.ext === 'xml' ? this.appendXml(day, m, u, dayRows) : await this.appendParquet(day, m, u, dayRows),
+      );
+    }
     return written;
   }
 
@@ -179,6 +193,128 @@ export class FolderLogWriter {
     } finally {
       closeSync(fd);
     }
+  }
+
+  // --------------------------------------------------------------- WITSML XML
+
+  /** A line that names the columns, as a comment after the root element: what a file is matched by. */
+  private xmlColumns(m: string[], u: string[]): string {
+    return `OPENWITSML-COLUMNS ${JSON.stringify([m, u]).replace(/--/g, '-\\u002d')}`;
+  }
+
+  /** Where the rows end in a file: just after the last complete `</data>` line, or after the unit list. */
+  private xmlRowsEnd(path: string): { end: number; lastRow?: string } | undefined {
+    const fd = openSync(path, 'r');
+    try {
+      const size = fstatSync(fd).size;
+      const len = Math.min(size, TAIL_BYTES);
+      const buf = Buffer.alloc(len);
+      readSync(fd, buf, 0, len, size - len);
+      const close = buf.lastIndexOf('</data>');
+      if (close >= 0) {
+        const open = buf.lastIndexOf('<data>', close);
+        const nl = buf.indexOf(0x0a, close);
+        return { end: size - len + (nl >= 0 ? nl + 1 : close + 7), lastRow: open >= 0 ? buf.subarray(open + 6, close).toString('utf8') : undefined };
+      }
+      const units = buf.lastIndexOf('</unitList>');
+      if (units < 0) return undefined;
+      const nl = buf.indexOf(0x0a, units);
+      return { end: size - len + (nl >= 0 ? nl + 1 : units + 11) };
+    } finally {
+      closeSync(fd);
+    }
+  }
+
+  private xmlHead(path: string): string | undefined {
+    const first = this.xmlRowsEnd(path)?.lastRow?.split(',', 1)[0];
+    const v = first?.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    return v !== undefined && this.looksLikeIndex(v) ? v : undefined;
+  }
+
+  /**
+   * WITSML 1.4.1.1, one log per file. The file is a complete document after every append: the
+   * closing tags are cut off, the rows added, the tags written again and the end index in the header
+   * rewritten in place (it is padded for that).
+   */
+  private appendXml(day: string, m: string[], u: string[], rows: string[][]): string {
+    const comment = this.xmlColumns(m, u);
+    const f = this.fileFor(day, (path) => readHead(path).toString('utf8').includes(`<!--${comment}-->`) && this.xmlRowsEnd(path) !== undefined);
+    const body = logXmlRows(rows) + LOG_XML_TAIL;
+    const last = rows[rows.length - 1][0];
+    if (!f.exists) {
+      const meta = this.o.meta ?? {};
+      const head = logXmlHead({
+        uidWell: meta.uwi,
+        uidWellbore: meta.wellboreUid,
+        uid: meta.logUid ?? this.o.base,
+        nameWell: meta.well,
+        nameWellbore: meta.wellbore,
+        name: meta.logName,
+        serviceCompany: meta.serviceCompany,
+        isTime: this.o.isTime,
+        direction: meta.direction,
+        mnemonics: m,
+        units: u,
+        curves: meta.curves,
+        start: rows[0][0],
+        end: last,
+        endWidth: XML_END_WIDTH,
+        comment,
+      });
+      this.write(f.path, head + body);
+      return f.path;
+    }
+    const at = this.xmlRowsEnd(f.path);
+    if (!at) throw new Error(`${f.path} is not a log file this job wrote`);
+    const tag = logXmlEndTag(this.o.isTime, u[0]);
+    const tagAt = readHead(f.path).indexOf(tag);
+    const fd = openSync(f.path, 'r+');
+    try {
+      ftruncateSync(fd, at.end);
+      writeSync(fd, body, at.end);
+      if (tagAt >= 0 && Buffer.byteLength(last) <= XML_END_WIDTH) writeSync(fd, last.padEnd(XML_END_WIDTH), tagAt + Buffer.byteLength(tag));
+      fsyncSync(fd);
+    } finally {
+      closeSync(fd);
+    }
+    return f.path;
+  }
+
+  // ------------------------------------------------------------------ Parquet
+
+  private readBuffer(path: string): ArrayBuffer {
+    const b = readFileSync(path);
+    return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
+  }
+
+  private async parquetHead(path: string): Promise<string | undefined> {
+    const t = await readParquetTable(this.readBuffer(path));
+    const v = t?.rows[t.rows.length - 1]?.[0];
+    if (v === null || v === undefined) return undefined;
+    return v instanceof Date ? v.toISOString() : String(v);
+  }
+
+  /**
+   * A Parquet file is written whole, so the newest part is read, the rows added and the part
+   * written again (to a temporary name, then renamed over it). A part that reached
+   * PARQUET_PART_ROWS, or whose columns differ, is left alone and the next part started.
+   */
+  private async appendParquet(day: string, m: string[], u: string[], rows: string[][]): Promise<string> {
+    const columns = JSON.stringify([m, u]);
+    const f = this.fileFor(day, (path) => {
+      const info = parquetInfo(this.readBuffer(path));
+      return info !== undefined && JSON.stringify([info.mnemonics, info.units]) === columns && info.rows < PARQUET_PART_ROWS;
+    });
+    const earlier: ParquetCell[][] = f.exists ? ((await readParquetTable(this.readBuffer(f.path)))?.rows ?? []) : [];
+    const meta = this.o.meta ?? {};
+    const file = tableToParquet(m, u, [...earlier, ...rows], {
+      isTime: this.o.isTime,
+      meta: { well: meta.well, wellbore: meta.wellbore, wellUid: meta.uwi, wellboreUid: meta.wellboreUid, logUid: meta.logUid ?? this.o.base, logName: meta.logName, serviceCompany: meta.serviceCompany },
+    });
+    const tmp = `${f.path}.tmp`;
+    writeFileSync(tmp, new Uint8Array(file));
+    renameSync(tmp, f.path);
+    return f.path;
   }
 
   // ---------------------------------------------------------------------- CSV

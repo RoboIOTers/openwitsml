@@ -38,8 +38,8 @@ What is written, under `<folder>/<well uid>/<wellbore uid>/`:
 
 | Object | File | How it grows |
 |---|---|---|
-| Time log | `<log uid>_<YYYY-MM-DD>.csv` or `.las` | Rows appended as they arrive; a new file per UTC day (`roll: "none"` keeps one file) |
-| Depth log | `<log uid>.csv` or `.las` | Rows appended as they arrive |
+| Time log | `<log uid>_<YYYY-MM-DD>.csv`, `.las`, `.xml` or `.parquet` | Rows added as they arrive; a new file per UTC day (`roll: "none"` keeps one file) |
+| Depth log | `<log uid>.csv`, `.las`, `.xml` or `.parquet` | Rows added as they arrive |
 | Trajectory, mud log | `trajectory_<uid>.xml`, `mudLog_<uid>.xml` | Rewritten whole when the source changed |
 | Other object types | `<type>_<uid>.xml` | Rewritten whole when the source changed |
 
@@ -47,6 +47,15 @@ What is written, under `<folder>/<well uid>/<wellbore uid>/`:
 - **LAS 2.0**: unwrapped, `STEP 0`. A time log gets elapsed seconds since the file's first row as its
   index (`TORIG` in the parameter block) and the ISO time as a last `TIMESTAMP` column. `STOP` is
   rewritten on every append, so the header is right whenever the file is opened.
+- **WITSML XML** (`"format": "xml"`): one WITSML 1.4.1.1 log document per file, with a `logCurveInfo`
+  per column (unit, description, data type) and the rows in `logData`. The file is a complete
+  document after every append and can be loaded into a store. A comma inside a value is written as a
+  semicolon.
+- **Parquet** (`"format": "parquet"`): the index is a UTC timestamp (milliseconds) for a time log and
+  a number for a depth log; a curve is a number column when every value is a number, otherwise text;
+  empty cells are nulls. Units and the log's identity are in the file's key-value metadata
+  (`openwitsml.columns` and others). A Parquet file cannot be added to, so the newest part is written
+  again with the new rows until it holds about 20,000 rows, then the next part (`_p2`, `_p3`) starts.
 - Channel selection, renaming, the dictionary and unit conversion apply exactly as for a store.
 - A change of the curve set starts a new part (`_p2`, `_p3`) so one file has one header.
 - The folder must be a full path on the PC that runs OpenWITSML (or a share its account can write to).

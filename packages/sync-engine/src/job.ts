@@ -912,7 +912,7 @@ export class SyncJobRunner {
     if (target.objects?.types.length && this.objectsDue(target.id)) ts.objects = await this.syncOtherObjectsToFolder(target, src, target.objects, ts.objects);
   }
 
-  private folderLog(target: ResolvedTarget, spec: LogSyncSpec, srcLog: Log, ik: IndexKind, names?: { well: string; wellbore: string }): FolderLogWriter {
+  private folderLog(target: ResolvedTarget, spec: LogSyncSpec, srcLog: Log, ik: IndexKind, names?: { well: string; wellbore: string }, plan?: ChannelPlan): FolderLogWriter {
     const folder = target.folder;
     if (!folder) throw new Error(`Target ${target.id} has no folder`);
     return new FolderLogWriter({
@@ -921,7 +921,18 @@ export class SyncJobRunner {
       format: folder.format ?? 'csv',
       rollDaily: (folder.roll ?? 'day') === 'day',
       isTime: ik === 'time',
-      meta: { well: names?.well, wellbore: names?.wellbore, uwi: target.well?.uid ?? this.config.source.uidWell, logUid: spec.targetUid ?? spec.sourceUid, indexType: srcLog.indexType, serviceCompany: srcLog.serviceCompany },
+      meta: {
+        well: names?.well,
+        wellbore: names?.wellbore,
+        uwi: target.well?.uid ?? this.config.source.uidWell,
+        wellboreUid: target.wellbore?.uid ?? this.config.source.uidWellbore,
+        logUid: spec.targetUid ?? spec.sourceUid,
+        logName: srcLog.name,
+        indexType: srcLog.indexType,
+        serviceCompany: srcLog.serviceCompany,
+        direction: srcLog.direction,
+        curves: Object.fromEntries((plan?.columns ?? []).map((c) => [c.target, { description: c.description, typeLogData: c.typeLogData, classWitsml: c.classWitsml }])),
+      },
     });
   }
 
@@ -947,10 +958,10 @@ export class SyncJobRunner {
       this.noted.add(key);
       this.emit('warn', `${kind} mapping: ${note}`, { targetId: target.id, kind });
     }
-    const writer = this.folderLog(target, spec, srcLog, ik, names);
+    const writer = this.folderLog(target, spec, srcLog, ik, names, plan);
 
     const bf = kind === 'timeLog' ? this.config.backfill?.time : this.config.backfill?.depth;
-    let cursor = writer.head();
+    let cursor = await writer.head();
     // Files moved to an archive leave the folder empty: the checkpoint then says where to carry on.
     const cp = this.deps.checkpoints.get(this.config.id, target.id, kind)?.lastTargetIndex;
     if (cp !== undefined && (cursor === undefined || dir * compareIndex(ik, cp, cursor) > 0)) cursor = cp;
@@ -977,12 +988,12 @@ export class SyncJobRunner {
           const idx = mapped.mnemonics.indexOf(plan.indexTarget);
           const rows = mapped.rows.filter((r) => cursor === undefined || dir * compareIndex(ik, r[idx], cursor) > 0);
           if (!rows.length) continue;
-          file = writer.append(mapped.mnemonics, mapped.units, rows, idx).pop() ?? file;
+          file = (await writer.append(mapped.mnemonics, mapped.units, rows, idx)).pop() ?? file;
           lastIndex = rows[rows.length - 1][idx];
           n += rows.length;
         }
         if (!lastIndex) break;
-        const onDisk = writer.head();
+        const onDisk = await writer.head();
         if (onDisk === undefined || compareIndex(ik, onDisk, lastIndex) !== 0) throw new Error(`Write not confirmed: the last row in ${file ?? target.folder?.path} is ${onDisk ?? 'missing'} after writing up to ${lastIndex}`);
 
         st.rowsWrittenLastRun += n;
