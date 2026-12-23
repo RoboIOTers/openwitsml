@@ -1,6 +1,6 @@
 [package]
 name = "openwitsml-shell"
-version = "0.3.2"
+version = "0.3.3"
 description = "OpenWITSML desktop shell: starts the bundled daemon and shows its screen in a native window."
 license = "Apache-2.0"
 edition = "2021"

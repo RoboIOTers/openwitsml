@@ -6,6 +6,8 @@ versions may change APIs; the CHANGELOG says when.
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-23
+
 ### Added
 - **WITSML XML and Parquet files.** A folder target can write logs as WITSML 1.4.1.1 documents
   (complete after every append, with curve units, descriptions and data types) or as Parquet files
@@ -313,7 +315,8 @@ The first cut, built and drilled against a local PDS WITSMLstudio store (Oct 24â
 Windows code signing, SSO, central fleet management, WITSML 2.0 / ETP
 1.2, and testing against vendor stores other than PDS.
 
-[Unreleased]: https://github.com/RoboIOTers/openwitsml/compare/v0.3.2...HEAD
+[Unreleased]: https://github.com/RoboIOTers/openwitsml/compare/v0.3.3...HEAD
+[0.3.3]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.3
 [0.3.2]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.2
 [0.3.1]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.1
 [0.3.0]: https://github.com/RoboIOTers/openwitsml/releases/tag/v0.3.0

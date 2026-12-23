@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/log-viewer",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Canvas well-log track renderer: index track, auto-scaled curves, decimation, zoom/pan, hover readout, live tail. Framework-agnostic.",
   "license": "Apache-2.0",
   "type": "module",

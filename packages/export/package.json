@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/export",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Export WITSML logs to LAS 2.0, CSV, WITSML XML and Parquet. Browser-safe.",
   "license": "Apache-2.0",
   "type": "module",

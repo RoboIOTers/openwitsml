@@ -1,6 +1,6 @@
 {
   "name": "@openwitsml/cli",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Command-line WITSML store client: connect, browse, fetch log data, run raw queries.",
   "license": "Apache-2.0",
   "type": "module",

@@ -1,6 +1,6 @@
 [package]
 name = "openwitsml-lab-host"
-version = "0.3.2"
+version = "0.3.3"
 description = "Window host for the OpenWITSML lab programs: starts the bundled Node server and shows its screen."
 license = "Apache-2.0"
 edition = "2021"
