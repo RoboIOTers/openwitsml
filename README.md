@@ -60,7 +60,7 @@ Linux server or Docker? Run the background service on its own: [docs/LINUX.md](d
 | --- | --- |
 | **Browse and query** | Any WITSML 1.3.1.1 or 1.4.1.1 store over SOAP: wells, wellbores, logs, trajectories, mud logs and every other object, with a raw query console. |
 | **Watch logs live** | Track viewer with zoom, presets and follow-live; push over ETP 1.2 or 1.1 when the store offers it. Surveys in plan, section and 3D, with an indicative anti-collision check. Mud logs with lithology, gas and shows. |
-| **Rig → town sync** | Copies rig data to a town or cloud store and keeps it current. Renames curves and converts units on the way, writes in verified batches, keeps checkpoints, resumes after an outage and fills gaps on its own. A target can also be a folder: rows are appended to CSV or LAS files as they arrive. |
+| **Rig → town sync** | Copies rig data to a town or cloud store and keeps it current. Renames curves and converts units on the way, writes in verified batches, keeps checkpoints, resumes after an outage and fills gaps on its own. A target can also be a folder: rows are added to CSV, LAS, WITSML XML or Parquet files as they arrive. |
 | **WITS0 in and out** | Serial, TCP or UDP WITS0 into a WITSML log (with a spool so nothing is lost), and any log back out as WITS0. |
 | **Edit and QA/QC** | Safe store editing (pre-flight checks, minimal updates, read-back), LAS import and export, CSV export, and log tools: analyse, compare rig against town, trim, offset, splice, prune empty curves. |
 | **Run it unattended** | Dashboard of every job and feed, alerts by webhook (Teams, Slack, Google Chat) or email, sign-in with four roles, an audit trail of every write, Prometheus `/metrics`, Windows service or Linux systemd. |
